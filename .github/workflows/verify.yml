@@ -58,22 +58,23 @@ jobs:
       - name: Smoke-test the packaged binary on its native OS
         shell: pwsh
         run: |
-          $stdout = Join-Path $env:RUNNER_TEMP 'khaneh-stdout.txt'
-          $stderr = Join-Path $env:RUNNER_TEMP 'khaneh-stderr.txt'
-          $exePath = (Resolve-Path './${{ matrix.exe }}').Path
-          $app = Start-Process -FilePath $exePath -ArgumentList '--no-browser' -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+          $launch = [Diagnostics.ProcessStartInfo]::new()
+          $launch.FileName = (Resolve-Path './${{ matrix.exe }}').Path
+          $launch.UseShellExecute = $false
+          $launch.ArgumentList.Add('--no-browser')
+          $launch.RedirectStandardOutput = $true
+          $launch.RedirectStandardError = $true
+          $app = [Diagnostics.Process]::Start($launch)
           try {
-            $url = $null
-            for ($n=0; $n -lt 50; $n++) {
-              if ($app.HasExited) { throw "App exited: $(Get-Content $stderr -Raw)" }
-              if ((Test-Path $stdout) -and (Get-Item $stdout).Length -gt 0) {
-                $log = [IO.File]::ReadAllText($stdout)
-                $m = [regex]::Match($log, 'http://127[.]0[.]0[.]1:[0-9]+')
-                if ($m.Success) { $url = $m.Value; break }
-              }
-              Start-Sleep -Milliseconds 100
+            $line = $app.StandardOutput.ReadLineAsync()
+            if (-not $line.Wait(15000)) { throw 'No loopback launch URL within 15 seconds' }
+            if (-not $line.Result) {
+              if ($app.HasExited) { throw "App exited: $($app.StandardError.ReadToEnd())" }
+              throw 'No startup output'
             }
-            if (-not $url) { throw 'No loopback launch URL' }
+            $m = [regex]::Match($line.Result, 'http://127[.]0[.]0[.]1:[0-9]+')
+            if (-not $m.Success) { throw 'No loopback launch URL' }
+            $url = $m.Value
             $page = Invoke-WebRequest -Uri "$url/" -TimeoutSec 10
             if ($page.StatusCode -ne 200 -or $page.Content -notmatch 'dir="rtl"') { throw 'RTL UI failed to serve' }
             $status = Invoke-WebRequest -Uri "$url/api/status" -TimeoutSec 23
@@ -82,7 +83,8 @@ jobs:
             if ($bad.StatusCode -ne 403) { throw 'Unapproved request was not rejected' }
             Write-Output 'Native executable, Persian UI, local status and denied unapproved audit verified.'
           } finally {
-            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+            if (-not $app.HasExited) { $app.Kill(); $app.WaitForExit(5000) | Out-Null }
+            $app.Dispose()
           }
       - name: Archive the exact tested executable
         shell: pwsh
