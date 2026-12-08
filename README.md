@@ -25,11 +25,20 @@ A Persian, right-to-left desktop Wi-Fi dashboard for checking your **own** curre
 - Probes only the current on-link RFC1918 IPv4 **default gateway on an active Wi-Fi interface**. Ethernet, public addresses, user-supplied hosts/ports, ambiguous routes, and unsupported or changed Wi-Fi routes are rejected. VPN or multiple active adapters may prevent a check.
 - Performs one sequential TCP connect attempt each to ports 80, 443, 22, 23 and 53, binding the Wi-Fi interface's source IP. No credentials, application payloads or banner collection. Each attempt is capped at 450 ms; attempts are spaced at least 300 ms apart, with one active run and at least 15 seconds between starts. The app does not perform volume testing, DDoS, exploits, or firmware/CVE identification.
 - **Open** means the TCP handshake succeeded. An explicit refusal and no conclusive response are shown separately. This doesn't determine WAN exposure, UDP reachability, service identity or whether a router is secure. Displayed timing applies only to a successful local TCP connection; it is not throughput or a load test. Firmware, Wi-Fi encryption and admin settings appear as manual checks.
-- No account, telemetry, external services, or saved SSID/report history. The UI assets are embedded; the localhost server rejects non-local requests, cross-origin requests, forged hosts/tokens and stale gateway previews.
+- No account, telemetry, or saved SSID/report history. The only application-initiated internet requests are explicitly requested update checks/downloads from GitHub. The UI assets are embedded; the localhost server rejects non-local requests, cross-origin requests, forged hosts/tokens and stale gateway previews.
+
+## تنظیمات و به‌روزرسانی / Settings and updates
+
+![تنظیمات زبان و به‌روزرسانی](docs/settings-fa.webp)
+
+- در **تنظیمات / Settings** زبان فارسی یا English را انتخاب کن. انتخاب زبان روی همین دستگاه ذخیره می‌شود.
+- «بررسی به‌روزرسانی» فقط با کلیک شما نسخه‌های عمومی همین مخزن را در GitHub بررسی می‌کند. اگر نسخهٔ سازگار جدیدتری باشد، دکمهٔ دانلود ظاهر می‌شود. فایل با SHA-256 ثبت‌شده در GitHub بررسی و در پوشهٔ محلی آماده می‌شود. برنامهٔ فعلی را ببند و فایل جدید را جایگزین کن. برنامه خودش چیزی را اجرا یا جایگزین نمی‌کند.
+- Open **Settings** to choose Persian or English. The preference persists across launches. **Check for updates** contacts only the official GitHub repository when clicked. **Download update** verifies the release asset's SHA-256 and stages the verified executable. Open its folder, close Khaneh Net and replace the old executable yourself. The old executable is never overwritten automatically.
+- If you're using v0.1.0, download v0.2.0 from [Releases](https://github.com/kavianpcx/khaneh-net/releases) once; v0.1.0 did not have an update checker.
 
 ## Development
 
-Requires Go 1.24 or newer for development. This project has no third-party Go dependencies. To reproduce the release executables, check out the matching release tag and use **Go 1.27.5**, with CGO disabled and `GOAMD64=v1`. The commands below use a POSIX shell and can build both targets locally. Archive timestamps may differ; compare the executable bytes or verify the downloaded archives with the release checksum file.
+Requires Go 1.24 or newer for development. This project has no third-party Go dependencies. To reproduce the release executables, check out the matching release tag and use **Go 1.27.5**, with CGO disabled and `GOAMD64=v1`. The commands below use a POSIX shell and can build both targets locally. For byte comparisons use the same OS as the release build: cross-compiled Windows binaries can differ from native ones, and archive timestamps can vary. Verify the downloaded archives with the release checksum file.
 
 ```sh
 go test ./...

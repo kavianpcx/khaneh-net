@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish tested v0.1.0 preview
+        description: Publish tested v0.2.0 preview
         required: false
         default: false
         type: boolean
@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: khaneh-net-${{ github.ref }}
+  group: khaneh-net-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -58,6 +58,12 @@ jobs:
       - name: Smoke-test the packaged binary on its native OS
         shell: pwsh
         run: |
+          # Isolate preference writes from the runner's default profile.
+          if ($IsWindows) {
+            $env:APPDATA = Join-Path $env:RUNNER_TEMP 'khaneh-config'
+          } else {
+            $env:XDG_CONFIG_HOME = Join-Path $env:RUNNER_TEMP 'khaneh-config'
+          }
           $launch = [Diagnostics.ProcessStartInfo]::new()
           $launch.FileName = (Resolve-Path './${{ matrix.exe }}').Path
           $launch.UseShellExecute = $false
@@ -81,7 +87,24 @@ jobs:
             if ($status.StatusCode -ne 200) { throw 'Local OS status endpoint failed' }
             $bad = Invoke-WebRequest -Uri "$url/api/audit" -Method Post -Headers @{Origin=$url} -SkipHttpErrorCheck -TimeoutSec 10
             if ($bad.StatusCode -ne 403) { throw 'Unapproved request was not rejected' }
-            Write-Output 'Native executable, Persian UI, local status and denied unapproved audit verified.'
+            $prefs = Invoke-RestMethod -Uri "$url/api/settings" -TimeoutSec 10
+            if ($prefs.language -ne 'fa' -or $prefs.version -ne '0.2.0' -or -not $prefs.token) { throw 'Default preferences failed' }
+            $headers = @{Origin=$url; 'X-Khaneh-Token'=$prefs.token}
+            $changed = Invoke-RestMethod -Uri "$url/api/settings/language?language=en" -Method Post -Headers $headers -TimeoutSec 10
+            if ($changed.language -ne 'en') { throw 'Language change failed' }
+            $blocked = Invoke-WebRequest -Uri "$url/api/update/check" -Method Post -Headers @{Origin=$url} -SkipHttpErrorCheck -TimeoutSec 10
+            if ($blocked.StatusCode -ne 403) { throw 'Unauthenticated update check allowed' }
+            $app.Kill()
+            if (-not $app.WaitForExit(5000)) { throw 'Initial process did not exit' }
+            $app.Dispose()
+            $app = [Diagnostics.Process]::Start($launch)
+            $line2 = $app.StandardOutput.ReadLineAsync()
+            if (-not $line2.Wait(15000) -or -not $line2.Result) { throw 'No restart URL' }
+            $m2 = [regex]::Match($line2.Result, 'http://127[.]0[.]0[.]1:[0-9]+')
+            if (-not $m2.Success) { throw 'No restart URL' }
+            $prefs2 = Invoke-RestMethod -Uri "$($m2.Value)/api/settings" -TimeoutSec 10
+            if ($prefs2.language -ne 'en') { throw 'Language was not retained across launches' }
+            Write-Output 'Native executable, UI, local status, protected actions and persistent language verified.'
           } finally {
             if (-not $app.HasExited) { $app.Kill(); $app.WaitForExit(5000) | Out-Null }
             $app.Dispose()
@@ -122,7 +145,7 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz > SHA256SUMS.txt
-          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Khaneh Net v0.1.0 preview" \
-            --notes "Persian RTL, local-only diagnostic preview for the connected Wi-Fi router. Native Windows and Linux startup and loopback UI verified. Real Wi-Fi adapter and router compatibility have not been verified on your hardware. Windows EXE is unsigned. No active scan of nearby networks, exploitation, or load generation." \
+          gh release create v0.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Khaneh Net v0.2.0 preview" \
+            --notes "Persian (RTL) and English (LTR) with saved language, plus an opt-in GitHub update check and SHA-256 verified download staging. Close and replace the old portable executable yourself; no unattended installation. v0.1.0 users need one manual upgrade. Launch and settings persistence tested natively on Windows and Linux; real Wi-Fi hardware was not tested. The Windows EXE is unsigned." \
             khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz SHA256SUMS.txt

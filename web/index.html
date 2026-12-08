@@ -10,46 +10,76 @@
 </head>
 <body>
 <header class="wrap top">
- <div class="brand"><img src="/icon.svg" alt="" width="42" height="42"><div><strong>خانه‌نت</strong><small>پایش شبکهٔ خانگی</small></div></div>
- <div class="badge"><span aria-hidden="true"></span> اجرا روی همین دستگاه</div>
+ <div class="brand"><img src="/icon.svg" alt="" width="42" height="42"><div><strong data-t="brand">خانه‌نت</strong><small data-t="tagline">پایش شبکهٔ خانگی</small></div></div>
+ <div class="top-actions"><div class="badge"><span aria-hidden="true"></span><span class="badge-text" data-t="local">اجرا روی همین دستگاه</span></div><button class="secondary settings-button" id="settings-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M10 3h4l.5 2.4 2 .9 2.1-1.2 2.8 2.8-1.2 2.1.9 2 .2.1-.1 2.9-2.4.5-.9 2 1.2 2.1-2.8 2.8-2.1-1.2-2 .9-.5 2.4h-4l-.5-2.4-2-.9-2.1 1.2-2.8-2.8 1.2-2.1-.9-2L2 15v-4l2.4-.5.9-2-1.2-2.1 2.8-2.8L9 4.8l1-.4Z" transform="translate(0 0) scale(.93)"/></svg><span data-t="settings">تنظیمات</span></button></div>
 </header>
 <main class="wrap">
  <section class="hero" aria-labelledby="headline">
-  <div class="label">داشبورد عیب‌یابی</div>
-  <h1 id="headline">مودم خانه‌ات زیر ذره‌بین</h1>
-  <p>سیگنال وای‌فای را ببین، سرویس‌های معمول مودم را بررسی کن و بدان چه تنظیماتی ارزش بازبینی دارند.</p>
+  <div class="label" data-t="dashboard">داشبورد عیب‌یابی</div>
+  <h1 id="headline" data-t="headline">مودم خانه‌ات زیر ذره‌بین</h1>
+  <p data-t="intro">سیگنال وای‌فای را ببین، سرویس‌های معمول مودم را بررسی کن و بدان چه تنظیماتی ارزش بازبینی دارند.</p>
   <div class="stats">
-   <div><small>دروازهٔ فعال</small><strong id="gateway" dir="ltr">…</strong></div>
-   <div><small>شبکه‌های قابل رؤیت</small><strong id="count">…</strong></div>
-   <div><small>دامنهٔ بررسی</small><strong>فقط مودم متصل</strong></div>
+   <div><small data-t="gateway">دروازهٔ فعال</small><strong id="gateway" dir="ltr">…</strong></div>
+   <div><small data-t="visible">شبکه‌های قابل رؤیت</small><strong id="count">…</strong></div>
+   <div><small data-t="scope">دامنهٔ بررسی</small><strong data-t="scopeVal">فقط مودم متصل</strong></div>
   </div>
  </section>
  <div class="columns">
  <section class="panel" aria-labelledby="wifi-title">
-  <div class="panel-head"><div><div class="eyebrow">۰۱ / وای‌فای</div><h2 id="wifi-title">شبکه‌های اطراف</h2></div><button id="refresh" type="button" class="secondary">تازه‌سازی</button></div>
-  <p class="muted">برای تغییر شبکه، از تنظیمات وای‌فای سیستم استفاده کن؛ شبکه‌های اطراف فقط نمایش داده می‌شوند.</p>
+  <div class="panel-head"><div><div class="eyebrow" data-t="wifiSection">۰۱ / وای‌فای</div><h2 id="wifi-title" data-t="wifiTitle">شبکه‌های اطراف</h2></div><button id="refresh" type="button" class="secondary" data-t="refresh">تازه‌سازی</button></div>
+  <p class="muted" data-t="wifiHelp">برای تغییر شبکه، از تنظیمات وای‌فای سیستم استفاده کن؛ شبکه‌های اطراف فقط نمایش داده می‌شوند.</p>
   <div id="wifi-state" class="note" role="status">در حال خواندن فهرست…</div>
-  <ul id="wifi-list" class="list" aria-label="شبکه‌های قابل رؤیت"></ul>
+  <ul id="wifi-list" class="list" aria-label="شبکه‌های قابل رؤیت" data-ta="visible"></ul>
  </section>
  <section class="panel" aria-labelledby="audit-title">
-  <div class="panel-head"><div><div class="eyebrow">۰۲ / عیب‌یابی</div><h2 id="audit-title">بررسی مودم متصل</h2></div></div>
-  <p class="muted">پنج اتصال کوتاه TCP، بدون ارسال رمز یا دادهٔ برنامه، فقط به دروازهٔ خصوصی همین اتصال.</p>
-  <label class="consent"><input id="consent" type="checkbox">این مودم متعلق به من است یا اجازهٔ بررسی‌اش را دارم.</label>
-  <button id="audit" class="primary" type="button" disabled>شروع بررسی</button>
+  <div class="panel-head"><div><div class="eyebrow" data-t="auditSection">۰۲ / عیب‌یابی</div><h2 id="audit-title" data-t="auditTitle">بررسی مودم متصل</h2></div></div>
+  <p class="muted" data-t="auditHelp">پنج اتصال کوتاه TCP، بدون ارسال رمز یا دادهٔ برنامه، فقط به دروازهٔ خصوصی همین اتصال.</p>
+  <label class="consent"><input id="consent" type="checkbox"><span data-t="consent">این مودم متعلق به من است یا اجازهٔ بررسی‌اش را دارم.</span></label>
+  <button id="audit" class="primary" type="button" disabled data-t="auditStart">شروع بررسی</button>
   <div class="note" id="audit-state" role="status">ابتدا منتظر شناسایی مودم بمان.</div>
-  <ul id="port-list" class="list" aria-label="وضعیت سرویس‌ها"></ul>
-  <p id="ports-help" class="muted" hidden>«باز» فقط یعنی اتصال برقرار شد، نه اینکه سرویس امن یا از اینترنت قابل دسترس است. زمان نمایش‌داده‌شده، تأخیر برقراری همان اتصال است.</p>
+  <ul id="port-list" class="list" aria-label="وضعیت سرویس‌ها" data-ta="ports"></ul>
+  <p id="ports-help" class="muted" hidden data-t="portsHelp">«باز» فقط یعنی اتصال برقرار شد، نه اینکه سرویس امن یا از اینترنت قابل دسترس است. زمان نمایش‌داده‌شده، تأخیر برقراری همان اتصال است.</p>
  </section>
  </div>
  <section class="panel checklist" aria-labelledby="check-title">
-  <div class="eyebrow">۰۳ / تنظیمات پیشنهادی</div><h2 id="check-title">چه چیزهایی را در پنل مودم چک کنم؟</h2>
+  <div class="eyebrow" data-t="checkSection">۰۳ / تنظیمات پیشنهادی</div><h2 id="check-title" data-t="checkTitle">چه چیزهایی را در پنل مودم چک کنم؟</h2>
   <div class="checks">
-   <article><strong>رمزنگاری وای‌فای</strong><p>در صورت پشتیبانی از WPA3 یا WPA2-AES و یک رمز یکتا استفاده کن. نام حالت امنیتی در فهرست از سیستم‌عامل می‌آید.</p></article>
-   <article><strong>فرم‌ور به‌روز</strong><p>مدل و نسخه را در پنل مودم با راهنمای سازنده مقایسه کن. این ابزار نسخهٔ فرم‌ور را حدس نمی‌زند.</p></article>
-   <article><strong>دسترسی مدیریتی</strong><p>مدیریت از اینترنت، WPS و سرویس‌هایی را که نیاز نداری خاموش کن. باز بودن یک پورت داخلی به معنی باز بودن از اینترنت نیست.</p></article>
+   <article><strong data-t="cryptoTitle">رمزنگاری وای‌فای</strong><p data-t="cryptoHelp">در صورت پشتیبانی از WPA3 یا WPA2-AES و یک رمز یکتا استفاده کن. نام حالت امنیتی در فهرست از سیستم‌عامل می‌آید.</p></article>
+   <article><strong data-t="firmwareTitle">فرم‌ور به‌روز</strong><p data-t="firmwareHelp">مدل و نسخه را در پنل مودم با راهنمای سازنده مقایسه کن. این ابزار نسخهٔ فرم‌ور را حدس نمی‌زند.</p></article>
+   <article><strong data-t="accessTitle">دسترسی مدیریتی</strong><p data-t="accessHelp">مدیریت از اینترنت، WPS و سرویس‌هایی را که نیاز نداری خاموش کن. باز بودن یک پورت داخلی به معنی باز بودن از اینترنت نیست.</p></article>
   </div>
  </section>
 </main>
-<footer class="wrap"><span>خانه‌نت · بدون حساب کاربری یا ارسال گزارش</span><span>برای خروج، پنجرهٔ برنامه را ببند.</span></footer>
+<footer class="wrap"><span data-t="footer">خانه‌نت · بدون حساب کاربری یا ارسال گزارش</span><span data-t="quit">برای خروج، پنجرهٔ برنامه را ببند.</span></footer>
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+ <div class="panel-head dialog-head"><div><div class="eyebrow" data-t="preferences">ترجیحات برنامه</div><h2 id="settings-title" data-t="settings">تنظیمات</h2></div><button type="button" class="secondary" id="settings-close" data-t="close">بستن</button></div>
+ <div class="settings-section">
+  <h3 data-t="language">زبان</h3>
+  <p class="muted" id="language-help" data-t="languageHelp">زبان و جهت نمایش را انتخاب کن. انتخابت روی همین دستگاه ذخیره می‌شود.</p>
+  <div class="settings-actions">
+   <select id="settings-language" aria-describedby="language-help" data-ta="language">
+    <option value="fa" lang="fa">فارسی</option><option value="en" lang="en">English</option>
+   </select>
+   <button id="settings-save" class="secondary" type="button" data-t="save">ذخیره</button>
+  </div>
+  <div id="settings-state" class="note" role="status"></div>
+ </div>
+ <div class="settings-section">
+  <div class="panel-head"><h3 data-t="updates">به‌روزرسانی</h3><span class="pill version" id="settings-version" dir="ltr">…</span></div>
+  <p class="muted" data-t="updatesHelp">بررسی نسخه تنها پس از کلیک روی دکمه انجام می‌شود و به GitHub وصل می‌شود.</p>
+  <div class="settings-actions"><button id="update-check" class="secondary" type="button" data-t="updateCheck">بررسی نسخهٔ جدید</button></div>
+  <div id="update-state" class="note" role="status"></div>
+  <div id="update-confirm" class="update-confirm" hidden>
+   <p class="muted" data-t="installHelp">در صورت تأیید، نسخه دانلود و اعتبارسنجی می‌شود. فایل فعلی دست‌نخورده می‌ماند.</p>
+   <button id="update-install" class="primary" type="button" data-t="updateInstall">دانلود و آماده‌سازی</button>
+  </div>
+  <div id="update-staged" class="update-confirm" hidden>
+   <p class="muted" data-t="replaceHelp">برای تکمیل به‌روزرسانی، برنامه را ببند و فایل اجرایی فعلی را با فایل آماده‌شده جایگزین کن.</p>
+   <bdi id="update-path" dir="ltr"></bdi>
+   <button id="update-open-folder" class="secondary" type="button" data-t="openFolder">باز کردن پوشه</button>
+   <div id="update-folder-state" class="note" role="status"></div>
+  </div>
+ </div>
+</dialog>
 </body>
 </html>

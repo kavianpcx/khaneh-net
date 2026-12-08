@@ -44,24 +44,30 @@ type port struct {
 	MS     int64  `json:"ms"`
 }
 type dashboard struct {
-	Networks []wifi `json:"networks"`
-	Gateway  string `json:"gateway"`
-	Notice   string `json:"notice"`
-	Scope    string `json:"scope"`
-	Token    string `json:"token"`
+	Networks   []wifi `json:"networks"`
+	Gateway    string `json:"gateway"`
+	Notice     string `json:"notice"`
+	NoticeCode string `json:"notice_code"`
+	Scope      string `json:"scope"`
+	Token      string `json:"token"`
 }
 type report struct {
 	Gateway string `json:"gateway"`
 	Ports   []port `json:"ports"`
 }
 type server struct {
-	host, token string
-	route       func(context.Context) (target, error)
-	wifi        func(context.Context) ([]wifi, error)
-	dial        func(context.Context, target, int) (time.Duration, error)
-	mu          sync.Mutex
-	busy        bool
-	nextAudit   time.Time
+	host, token     string
+	route           func(context.Context) (target, error)
+	wifi            func(context.Context) ([]wifi, error)
+	dial            func(context.Context, target, int) (time.Duration, error)
+	mu              sync.Mutex
+	busy            bool
+	nextAudit       time.Time
+	prefs           *prefsStore
+	updater         updateProvider
+	updateMu        sync.Mutex
+	lastStaged      string
+	lastUpdateCheck time.Time
 }
 
 var noRoute = errors.New("دروازهٔ خصوصی روی اتصال فعال وای‌فای پیدا نشد. ابتدا به وای‌فای خانه وصل شوید و VPN را بررسی کنید.")
@@ -110,6 +116,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", map[string]string{".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml"}[filepath.Ext(file)])
 		w.Write(data)
+	case "/api/settings", "/api/settings/language", "/api/update/check", "/api/update/install", "/api/update/open-folder":
+		s.serveSettings(w, r)
 	case "/api/status":
 		if r.Method != "GET" {
 			http.Error(w, "Method not allowed", 405)
@@ -120,6 +128,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			result.Networks = nets
 		} else {
 			result.Notice = e.Error()
+			result.NoticeCode = "wifi_unavailable"
 		}
 		if gateway, e := s.route(ctx); e == nil {
 			result.Gateway = gateway.ip.String()
@@ -127,6 +136,9 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		} else {
 			if result.Notice != "" {
 				result.Notice += " "
+				result.NoticeCode = "wifi_and_no_route"
+			} else {
+				result.NoticeCode = "no_route"
 			}
 			result.Notice += e.Error()
 		}
@@ -155,18 +167,18 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.mu.Unlock()
 		if !allowed {
 			w.Header().Set("Retry-After", "15")
-			reply(w, 429, map[string]string{"error": "برای بررسی دوباره، دست‌کم ۱۵ ثانیه از شروع نوبت قبلی صبر کن."})
+			reply(w, 429, map[string]string{"code": "audit_busy", "error": "برای بررسی دوباره، دست‌کم ۱۵ ثانیه از شروع نوبت قبلی صبر کن."})
 			return
 		}
 		defer func() { s.mu.Lock(); s.busy = false; s.mu.Unlock() }()
 
 		t, e := s.route(ctx)
 		if e != nil || !homeIP(t.ip) || !homeIP(t.source) {
-			reply(w, 409, map[string]string{"error": noRoute.Error()})
+			reply(w, 409, map[string]string{"code": "no_route", "error": noRoute.Error()})
 			return
 		}
 		if subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Khaneh-Scope")), []byte(s.scope(t))) != 1 {
-			reply(w, 409, map[string]string{"error": "اتصال فعلی با پیش‌نمایش یکسان نیست؛ فهرست را تازه کنید."})
+			reply(w, 409, map[string]string{"code": "stale_scope", "error": "اتصال فعلی با پیش‌نمایش یکسان نیست؛ فهرست را تازه کنید."})
 			return
 		}
 		result := report{Gateway: t.ip.String(), Ports: []port{
@@ -176,13 +188,13 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if i != 0 {
 				select {
 				case <-ctx.Done():
-					reply(w, 504, map[string]string{"error": "مهلت بررسی تمام شد."})
+					reply(w, 504, map[string]string{"code": "audit_timeout", "error": "مهلت بررسی تمام شد."})
 					return
 				case <-time.After(300 * time.Millisecond):
 				}
 				actual, e := s.route(ctx)
 				if e != nil || actual != t {
-					reply(w, 409, map[string]string{"error": "اتصال شبکه عوض شد؛ بررسی متوقف شد."})
+					reply(w, 409, map[string]string{"code": "route_changed", "error": "اتصال شبکه عوض شد؛ بررسی متوقف شد."})
 					return
 				}
 			}
@@ -227,7 +239,7 @@ func main() {
 	if e != nil {
 		panic(e)
 	}
-	s := &server{host: l.Addr().String(), token: hex.EncodeToString(token), route: findRoute, wifi: findWiFi, dial: dialPort}
+	s := &server{host: l.Addr().String(), token: hex.EncodeToString(token), route: findRoute, wifi: findWiFi, dial: dialPort, prefs: defaultStore(), updater: newUpdater(appVersion)}
 	url := "http://" + s.host
 	fmt.Println("Khaneh Net •", url)
 	if len(os.Args) == 1 {
@@ -242,7 +254,7 @@ func main() {
 			go c.Wait()
 		}
 	}
-	h := &http.Server{Handler: s, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 8 * time.Second, WriteTimeout: 28 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
+	h := &http.Server{Handler: s, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 8 * time.Second, WriteTimeout: 100 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
 	if e = h.Serve(l); e != nil && !errors.Is(e, http.ErrServerClosed) {
 		panic(e)
 	}
