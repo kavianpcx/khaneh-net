@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خانه‌نت | بررسی مودم</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="wrap top">
+ <div class="brand"><img src="/icon.svg" alt="" width="42" height="42"><div><strong>خانه‌نت</strong><small>پایش شبکهٔ خانگی</small></div></div>
+ <div class="badge"><span aria-hidden="true"></span> اجرا روی همین دستگاه</div>
+</header>
+<main class="wrap">
+ <section class="hero" aria-labelledby="headline">
+  <div class="label">داشبورد عیب‌یابی</div>
+  <h1 id="headline">مودم خانه‌ات زیر ذره‌بین</h1>
+  <p>سیگنال وای‌فای را ببین، سرویس‌های معمول مودم را بررسی کن و بدان چه تنظیماتی ارزش بازبینی دارند.</p>
+  <div class="stats">
+   <div><small>دروازهٔ فعال</small><strong id="gateway" dir="ltr">…</strong></div>
+   <div><small>شبکه‌های قابل رؤیت</small><strong id="count">…</strong></div>
+   <div><small>دامنهٔ بررسی</small><strong>فقط مودم متصل</strong></div>
+  </div>
+ </section>
+ <div class="columns">
+ <section class="panel" aria-labelledby="wifi-title">
+  <div class="panel-head"><div><div class="eyebrow">۰۱ / وای‌فای</div><h2 id="wifi-title">شبکه‌های اطراف</h2></div><button id="refresh" type="button" class="secondary">تازه‌سازی</button></div>
+  <p class="muted">برای تغییر شبکه، از تنظیمات وای‌فای سیستم استفاده کن؛ شبکه‌های اطراف فقط نمایش داده می‌شوند.</p>
+  <div id="wifi-state" class="note" role="status">در حال خواندن فهرست…</div>
+  <ul id="wifi-list" class="list" aria-label="شبکه‌های قابل رؤیت"></ul>
+ </section>
+ <section class="panel" aria-labelledby="audit-title">
+  <div class="panel-head"><div><div class="eyebrow">۰۲ / عیب‌یابی</div><h2 id="audit-title">بررسی مودم متصل</h2></div></div>
+  <p class="muted">پنج اتصال کوتاه TCP، بدون ارسال رمز یا دادهٔ برنامه، فقط به دروازهٔ خصوصی همین اتصال.</p>
+  <label class="consent"><input id="consent" type="checkbox">این مودم متعلق به من است یا اجازهٔ بررسی‌اش را دارم.</label>
+  <button id="audit" class="primary" type="button" disabled>شروع بررسی</button>
+  <div class="note" id="audit-state" role="status">ابتدا منتظر شناسایی مودم بمان.</div>
+  <ul id="port-list" class="list" aria-label="وضعیت سرویس‌ها"></ul>
+  <p id="ports-help" class="muted" hidden>«باز» فقط یعنی اتصال برقرار شد، نه اینکه سرویس امن یا از اینترنت قابل دسترس است. زمان نمایش‌داده‌شده، تأخیر برقراری همان اتصال است.</p>
+ </section>
+ </div>
+ <section class="panel checklist" aria-labelledby="check-title">
+  <div class="eyebrow">۰۳ / تنظیمات پیشنهادی</div><h2 id="check-title">چه چیزهایی را در پنل مودم چک کنم؟</h2>
+  <div class="checks">
+   <article><strong>رمزنگاری وای‌فای</strong><p>در صورت پشتیبانی از WPA3 یا WPA2-AES و یک رمز یکتا استفاده کن. نام حالت امنیتی در فهرست از سیستم‌عامل می‌آید.</p></article>
+   <article><strong>فرم‌ور به‌روز</strong><p>مدل و نسخه را در پنل مودم با راهنمای سازنده مقایسه کن. این ابزار نسخهٔ فرم‌ور را حدس نمی‌زند.</p></article>
+   <article><strong>دسترسی مدیریتی</strong><p>مدیریت از اینترنت، WPS و سرویس‌هایی را که نیاز نداری خاموش کن. باز بودن یک پورت داخلی به معنی باز بودن از اینترنت نیست.</p></article>
+  </div>
+ </section>
+</main>
+<footer class="wrap"><span>خانه‌نت · بدون حساب کاربری یا ارسال گزارش</span><span>برای خروج، پنجرهٔ برنامه را ببند.</span></footer>
+</body>
+</html>

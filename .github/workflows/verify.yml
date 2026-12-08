@@ -1,0 +1,123 @@
+name: Test and package Home Wi-Fi Diagnostics
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish tested v0.1.0 preview
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: khaneh-net-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            name: windows-amd64
+            exe: Khaneh-Net.exe
+          - os: ubuntu-24.04
+            name: linux-amd64
+            exe: khaneh-net
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+      GOPROXY: 'off'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Test and build
+        shell: pwsh
+        run: |
+          go test -count=1 ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go vet ./...
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go build -trimpath -buildvcs=false -o '${{ matrix.exe }}' .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Smoke-test the packaged binary on its native OS
+        shell: pwsh
+        run: |
+          $stdout = Join-Path $env:RUNNER_TEMP 'khaneh-stdout.txt'
+          $stderr = Join-Path $env:RUNNER_TEMP 'khaneh-stderr.txt'
+          $exePath = (Resolve-Path './${{ matrix.exe }}').Path
+          $app = Start-Process -FilePath $exePath -ArgumentList '--no-browser' -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+          try {
+            $url = $null
+            for ($n=0; $n -lt 50; $n++) {
+              if ($app.HasExited) { throw "App exited: $(Get-Content $stderr -Raw)" }
+              if (Test-Path $stdout) {
+                $m = [regex]::Match([string](Get-Content $stdout -Raw), 'http://127[.]0[.]0[.]1:[0-9]+')
+                if ($m.Success) { $url = $m.Value; break }
+              }
+              Start-Sleep -Milliseconds 100
+            }
+            if (-not $url) { throw 'No loopback launch URL' }
+            $page = Invoke-WebRequest -Uri "$url/" -TimeoutSec 10
+            if ($page.StatusCode -ne 200 -or $page.Content -notmatch 'dir="rtl"') { throw 'RTL UI failed to serve' }
+            $status = Invoke-WebRequest -Uri "$url/api/status" -TimeoutSec 23
+            if ($status.StatusCode -ne 200) { throw 'Local OS status endpoint failed' }
+            $bad = Invoke-WebRequest -Uri "$url/api/audit" -Method Post -Headers @{Origin=$url} -SkipHttpErrorCheck -TimeoutSec 10
+            if ($bad.StatusCode -ne 403) { throw 'Unapproved request was not rejected' }
+            Write-Output 'Native executable, Persian UI, local status and denied unapproved audit verified.'
+          } finally {
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+          }
+      - name: Archive the exact tested executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          if ($IsWindows) {
+            Compress-Archive -Path '${{ matrix.exe }}','README.md' -DestinationPath 'dist/khaneh-net-windows-amd64.zip'
+          } else {
+            tar -czf dist/khaneh-net-linux-amd64.tar.gz '${{ matrix.exe }}' README.md
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish preview using the native-tested assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          sha256sum khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz > SHA256SUMS.txt
+          gh release create v0.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Khaneh Net v0.1.0 preview" \
+            --notes "Persian RTL, local-only diagnostic preview for the connected Wi-Fi router. Native Windows and Linux startup and loopback UI verified. Real Wi-Fi adapter and router compatibility have not been verified on your hardware. Windows EXE is unsigned. No active scan of nearby networks, exploitation, or load generation." \
+            khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz SHA256SUMS.txt
