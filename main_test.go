@@ -155,7 +155,7 @@ func TestWiFiParsers(t *testing.T) {
 }
 func TestEmbeddedInterface(t *testing.T) {
 	s := testHandler()
-	for _, path := range []string{"/", "/style.css", "/app.js", "/icon.svg"} {
+	for _, path := range []string{"/", "/style.css", "/app.js", "/icon.svg", "/vazirmatn.woff2", "/font-license"} {
 		w := response(s, request(s, "GET", path, "", "", ""))
 		if w.Code != 200 || !strings.Contains(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") || w.Body.Len() == 0 {
 			t.Fatal(path, w.Code, w.Body.Len())

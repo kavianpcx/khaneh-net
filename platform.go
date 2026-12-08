@@ -165,7 +165,7 @@ func wifiProfile(out, device string) string {
 func findWiFi(ctx context.Context) ([]wifi, error) {
 	switch runtime.GOOS {
 	case "linux":
-		out, e := osOutput(ctx, "env", "LC_ALL=C", "nmcli", "-t", "-e", "yes", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no")
+		out, e := osOutput(ctx, "env", "LC_ALL=C", "nmcli", "-t", "-e", "yes", "-f", "IN-USE,SSID,SIGNAL,SECURITY,BSSID,CHAN,FREQ", "device", "wifi", "list", "--rescan", "no")
 		if e != nil {
 			return nil, errOS
 		}
@@ -194,75 +194,219 @@ func findWiFi(ctx context.Context) ([]wifi, error) {
 		return nil, errOS
 	}
 }
+
+// radioObservation keeps the adapter-reported AP identity inside the parser.
+// Only a count of distinct valid BSSIDs is exposed in the network list.
+type radioObservation struct {
+	wifi
+	bssid string
+}
+
+func parseBSSID(s string) string {
+	id, err := net.ParseMAC(strings.TrimSpace(s))
+	if err != nil || len(id) != 6 || id[0]&1 != 0 || id.String() == "00:00:00:00:00:00" {
+		return ""
+	}
+	return id.String()
+}
+
+func parseSignal(s string) int {
+	level, err := strconv.Atoi(strings.TrimSuffix(strings.TrimSpace(s), "%"))
+	if err != nil || level < 0 || level > 100 {
+		return -1
+	}
+	return level
+}
+
+func parseChannel(s string) int {
+	channel, err := strconv.Atoi(strings.TrimSpace(s))
+	if err != nil || channel < 1 || channel > 233 {
+		return 0
+	}
+	return channel
+}
+
+func parseFrequency(s string) int {
+	n, err := strconv.Atoi(strings.TrimSpace(strings.TrimSuffix(strings.ToLower(strings.TrimSpace(s)), "mhz")))
+	if err != nil || frequencyBand(n) == "" {
+		return 0
+	}
+	return n
+}
+
+func frequencyBand(f int) string {
+	switch {
+	case f >= 2400 && f <= 2500:
+		return "2.4 GHz"
+	case f >= 4900 && f < 5925:
+		return "5 GHz"
+	case f >= 5925 && f <= 7125:
+		return "6 GHz"
+	case f >= 57000 && f <= 71000:
+		return "60 GHz"
+	}
+	return ""
+}
+
+func parseBand(s string) string {
+	switch strings.ToLower(strings.Join(strings.Fields(s), " ")) {
+	case "2.4 ghz", "2,4 ghz", "2.4ghz":
+		return "2.4 GHz"
+	case "5 ghz", "5ghz":
+		return "5 GHz"
+	case "6 ghz", "6ghz":
+		return "6 GHz"
+	case "60 ghz", "60ghz":
+		return "60 GHz"
+	}
+	return ""
+}
+
 func linuxWiFi(out string) []wifi {
-	n := []wifi{}
+	n := []radioObservation{}
 	for _, line := range strings.Split(out, "\n") {
 		f := splitNM(strings.TrimSuffix(line, "\r"))
-		if len(f) != 4 || strings.TrimSpace(f[1]) == "" {
+		if (len(f) != 7 && len(f) != 4) || strings.TrimSpace(f[1]) == "" {
 			continue
-		}
-		level, e := strconv.Atoi(f[2])
-		if e != nil || level < 0 || level > 100 {
-			level = -1
 		}
 		sec := strings.TrimSpace(f[3])
 		if sec == "--" || sec == "" {
 			sec = "OPEN"
 		}
-		n = append(n, wifi{SSID: f[1], Signal: level, Security: sec, Active: f[0] == "*"})
+		o := radioObservation{wifi: wifi{SSID: f[1], Signal: parseSignal(f[2]), Security: sec, Active: f[0] == "*"}}
+		if len(f) == 7 {
+			o.bssid = parseBSSID(f[4])
+			o.Channel = parseChannel(f[5])
+			o.FrequencyMHz = parseFrequency(f[6])
+			o.Band = frequencyBand(o.FrequencyMHz)
+		}
+		n = append(n, o)
 	}
-	return collapse(n)
+	return collapseRadios(n)
 }
 
 var ssidLine = regexp.MustCompile(`^\s*SSID\s+\d+\s*:\s*(.*?)\s*$`)
 var ssidActive = regexp.MustCompile(`^\s*SSID\s*:\s*(.*?)\s*$`)
-var pct = regexp.MustCompile(`:\s*(\d{1,3})\s*%\s*$`)
-var authLine = regexp.MustCompile(`(?i)^\s*Authentication\s*:\s*(.*?)\s*$`)
+var bssidLine = regexp.MustCompile(`(?i)^\s*BSSID\s+\d+\s*:\s*(.*?)\s*$`)
+var radioField = regexp.MustCompile(`^\s*([A-Za-z ]+)\s*:\s*(.*?)\s*$`)
 
 func windowsWiFi(out string) []wifi {
-	n := []wifi{}
-	idx := -1
-	for _, l := range strings.Split(out, "\n") {
-		if m := ssidLine.FindStringSubmatch(l); m != nil {
-			idx = -1
-			if m[1] != "" {
-				n = append(n, wifi{SSID: m[1], Signal: -1})
-				idx = len(n) - 1
+	n := []radioObservation{}
+	var ssid, security string
+	var radios []radioObservation
+	var current radioObservation
+	foundRadio := false
+	flushRadio := func() {
+		if foundRadio {
+			if current.FrequencyMHz != 0 {
+				observed := frequencyBand(current.FrequencyMHz)
+				if current.Band == "" {
+					current.Band = observed
+				} else if observed != current.Band {
+					// Conflicting fields are not a basis for a guessed band/frequency.
+					current.Band = ""
+					current.FrequencyMHz = 0
+				}
 			}
-			continue
-		}
-		if idx < 0 {
-			continue
-		}
-		if m := pct.FindStringSubmatch(l); m != nil {
-			p, e := strconv.Atoi(m[1])
-			if e == nil && p >= 0 && p <= 100 && p > n[idx].Signal {
-				n[idx].Signal = p
-			}
-		}
-		if m := authLine.FindStringSubmatch(l); m != nil {
-			n[idx].Security = m[1]
+			radios = append(radios, current)
 		}
 	}
-	return collapse(n)
-}
-func collapse(n []wifi) []wifi {
-	out := []wifi{}
-	seen := map[[2]string]int{}
-	for _, w := range n {
-		key := [2]string{w.SSID, w.Security}
-		if k, ok := seen[key]; ok {
-			out[k].Active = out[k].Active || w.Active
-			if out[k].Signal < w.Signal {
-				out[k].Signal = w.Signal
-			}
+	flushNetwork := func() {
+		if ssid == "" {
+			return
+		}
+		flushRadio()
+		if len(radios) == 0 {
+			radios = append(radios, current)
+		}
+		if strings.EqualFold(security, "open") {
+			security = "OPEN"
+		}
+		for _, o := range radios {
+			o.SSID, o.Security = ssid, security
+			n = append(n, o)
+		}
+	}
+	for _, l := range strings.Split(out, "\n") {
+		if m := ssidLine.FindStringSubmatch(l); m != nil {
+			flushNetwork()
+			ssid, security, radios = m[1], "", nil
+			current, foundRadio = radioObservation{wifi: wifi{Signal: -1}}, false
 			continue
 		}
-		if len(out) == 120 {
-			break
+		if ssid == "" {
+			continue
 		}
-		seen[key] = len(out)
-		out = append(out, w)
+		if m := bssidLine.FindStringSubmatch(l); m != nil {
+			flushRadio()
+			current = radioObservation{wifi: wifi{Signal: -1}, bssid: parseBSSID(m[1])}
+			foundRadio = true
+			continue
+		}
+		m := radioField.FindStringSubmatch(l)
+		if m == nil {
+			continue
+		}
+		switch strings.ToLower(strings.TrimSpace(m[1])) {
+		case "authentication":
+			security = m[2]
+		case "signal":
+			current.Signal = parseSignal(m[2])
+		case "channel":
+			if foundRadio {
+				current.Channel = parseChannel(m[2])
+			}
+		case "frequency":
+			if foundRadio {
+				current.FrequencyMHz = parseFrequency(m[2])
+			}
+		case "band":
+			if foundRadio {
+				current.Band = parseBand(m[2])
+			}
+		}
+	}
+	flushNetwork()
+	return collapseRadios(n)
+}
+
+func collapseRadios(n []radioObservation) []wifi {
+	type group struct {
+		wifi
+		bssids       map[string]bool
+		unknownBSSID bool
+	}
+	groups := []group{}
+	seen := map[[2]string]int{}
+	for _, r := range n {
+		key := [2]string{r.SSID, r.Security}
+		k, ok := seen[key]
+		if !ok {
+			if len(groups) == 120 {
+				continue
+			}
+			k = len(groups)
+			seen[key] = k
+			groups = append(groups, group{wifi: r.wifi, bssids: map[string]bool{}})
+		}
+		g := &groups[k]
+		active := g.Active || r.Active
+		if g.Signal < r.Signal {
+			g.wifi = r.wifi
+		}
+		g.Active = active
+		if r.bssid == "" {
+			g.unknownBSSID = true
+		} else {
+			g.bssids[r.bssid] = true
+		}
+	}
+	out := make([]wifi, 0, len(groups))
+	for _, g := range groups {
+		if !g.unknownBSSID {
+			g.APs = len(g.bssids)
+		}
+		out = append(out, g.wifi)
 	}
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].Active != out[j].Active {

@@ -10,7 +10,7 @@ import (
 	"sync"
 )
 
-const appVersion = "0.2.1"
+const appVersion = "0.2.2"
 
 type appPreferences struct {
 	Language string `json:"language"`
@@ -33,19 +33,19 @@ func defaultStore() *prefsStore {
 
 func (p *prefsStore) language() string {
 	if p == nil || p.path == "" {
-		return "fa"
+		return "en"
 	}
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	f, err := os.Open(p.path)
 	if err != nil {
-		return "fa"
+		return "en"
 	}
 	defer f.Close()
 	b, err := io.ReadAll(io.LimitReader(f, 4097))
 	var v appPreferences
 	if err != nil || len(b) > 4096 || json.Unmarshal(b, &v) != nil || !allowedLanguage(v.Language) {
-		return "fa"
+		return "en"
 	}
 	return v.Language
 }

@@ -24,7 +24,7 @@ func TestSettingsPersistAcrossServerInstances(t *testing.T) {
 		}
 		return got["language"]
 	}
-	if get(s) != "fa" {
+	if get(s) != "en" {
 		t.Fatal("default language")
 	}
 	for _, tc := range []struct {
@@ -36,7 +36,7 @@ func TestSettingsPersistAcrossServerInstances(t *testing.T) {
 		{"language=de", "http://" + s.host, s.token, 400},
 		{"language=fa&language=en", "http://" + s.host, s.token, 400},
 		{"language=en&dest=x", "http://" + s.host, s.token, 400},
-		{"language=en", "http://" + s.host, s.token, 200},
+		{"language=fa", "http://" + s.host, s.token, 200},
 	} {
 		w := httptest.NewRecorder()
 		s.ServeHTTP(w, request(s, "POST", "/api/settings/language?"+tc.query, tc.origin, tc.token, ""))
@@ -46,13 +46,13 @@ func TestSettingsPersistAcrossServerInstances(t *testing.T) {
 	}
 	restarted := testHandler()
 	restarted.prefs = &prefsStore{path: path}
-	if get(restarted) != "en" {
+	if get(restarted) != "fa" {
 		t.Fatal("did not persist")
 	}
 	if err := os.WriteFile(path, []byte(`{"language":"not-allowed"}`), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if get(restarted) != "fa" {
+	if get(restarted) != "en" {
 		t.Fatal("invalid setting should recover")
 	}
 }

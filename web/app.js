@@ -1,18 +1,38 @@
 'use strict';
 const text = {
+ fontLicense:['مجوز فونت','Font license'],
+ workspace:['محیط شبکه','Network workspace'], navigation:['ناوبری محیط شبکه','Workspace navigation'], overview:['نمای کلی','Overview'],
+ localOnly:['حریم خصوصی از ابتدا','Private by default.'], localDetail:['بدون حساب کاربری یا ارسال تاریخچهٔ شبکه.','No account. No network history uploaded.'],
+ heroKicker:['شبکه‌های وای‌فای','Wi-Fi inventory'], heroTitle:['شبکه‌های اطرافت را بشناس.','Know what’s around you.'],
+ heroHelp:['جزئیات وای‌فای را بدون اتصال ببین. بررسی پورت فقط برای مودم خودت و در اتصال فعلی انجام می‌شود.','Read Wi-Fi details without joining a network. Run port checks only on your own connected router.'],
+ exploreNetworks:['مشاهدهٔ وای‌فای اطراف','Explore nearby Wi-Fi'], localSurvey:['پایش محلی','Local survey'],
+ auditOnly:['بررسی پورت · فقط مودم متصل','Port check · connected router only'],
+ assessment:['ارزیابی فقط خواندنی','Read-only assessment'], deviceReported:['گزارش دستگاه','Reported by your device'],
+ signal:['سیگنال','Signal'], security:['رمزنگاری','Security'], channel:['کانال','Channel'], band:['باند','Band'],
+ frequency:['فرکانس','Frequency'], accessPoints:['نقاط دسترسی دیده‌شده','Access points seen'],
+ mhz:['{value} مگاهرتز','{value} MHz'],
+ securityTipOpen:['دستگاه این شبکه را باز گزارش کرده است. برای کار حساس، شبکهٔ قابل‌اعتماد و رمزگذاری‌شده را ترجیح بده.','Your device reports an open network. Prefer a trusted, encrypted network for sensitive tasks.'],
+ securityTipLegacy:['دستگاه یک روش قدیمی رمزنگاری گزارش کرده است. اگر مودم متعلق به توست، WPA3 یا WPA2-AES را بررسی کن.','Your device reports a legacy security mode. If this is your router, look for WPA3 or WPA2-AES in its settings.'],
+ securityTipModern:['دستگاه WPA2، WPA3 یا OWE گزارش کرده است. این مورد به تنهایی امن بودن شبکه را تأیید نمی‌کند.','Your device reports WPA2, WPA3 or OWE. That alone does not establish that the network is safe.'],
+ securityTipUnknown:['روش رمزنگاری روشن نیست؛ امن بودن شبکه را فرض نکن.','The security mode is unclear. Do not assume the network is safe.'],
+ signalTipWeak:['سیگنال در مکان فعلی ضعیف است. برای شبکهٔ خودت، نزدیک‌تر به مودم دوباره اندازه بگیر.','Signal is weak at this spot. For your own network, try reading it again from closer to the router.'],
+ signalTipFair:['سیگنال در این نقطه متوسط است. کیفیت اتصال با مکان و زمان تغییر می‌کند.','Signal is moderate at this spot. Connection quality can vary with location and time.'],
+ signalTipGood:['سیگنال در این نقطه قوی است. این عدد سرعت اینترنت یا میزان شلوغی کانال را نشان نمی‌دهد.','Signal is strong here. It does not measure internet speed or channel congestion.'],
+ signalTipUnknown:['دستگاه قدرت سیگنال را گزارش نکرد؛ از آن نمی‌شود نتیجه گرفت که اتصال ضعیف است.','Your device did not report signal strength. This does not mean the signal is weak.'],
+
  brand:['خانه‌نت','Khaneh Net'], tagline:['پایش شبکهٔ خانگی','Home network diagnostics'],
  title:['خانه‌نت | بررسی مودم','Khaneh Net | Router diagnostics'], local:['اجرا روی همین دستگاه','Runs on this device'],
  dashboard:['داشبورد عیب‌یابی','Diagnostics dashboard'], headline:['مودم خانه‌ات زیر ذره‌بین','Take a closer look at your router'],
  intro:['سیگنال وای‌فای را ببین، سرویس‌های معمول مودم را بررسی کن و بدان چه تنظیماتی ارزش بازبینی دارند.','See Wi-Fi signal strength, check common services on your router, and find settings worth reviewing.'],
- gateway:['دروازهٔ فعال','Active gateway'], visible:['شبکه‌های قابل رؤیت','Visible networks'], scope:['دامنهٔ بررسی','Audit scope'], scopeVal:['فقط مودم متصل','Connected router only'],
+ gateway:['دروازهٔ فعال','Active gateway'], visible:['شبکه‌های قابل رؤیت','Visible networks'], scope:['دامنهٔ بررسی پورت','Port-check scope'], scopeVal:['فقط مودم متصل','Connected router only'],
  wifiSection:['۰۱ / وای‌فای','01 / WI-FI'], wifiTitle:['شبکه‌های اطراف','Nearby networks'], refresh:['تازه‌سازی','Refresh'],
- wifiHelp:['شبکه‌ای را انتخاب کن تا وضع آن را ببینی. برای تغییر اتصال، از تنظیمات وای‌فای دستگاه استفاده کن.','Select a network to see its status. To switch the connection, use your device’s Wi-Fi settings.'],
+ wifiHelp:['هر شبکه را انتخاب کن تا اطلاعات گزارش‌شده توسط دستگاه را ببینی. انتخاب به شبکه متصل نمی‌شود.','Select any network to read details reported by your device. Selecting does not connect to it.'],
  selectedNetwork:['شبکهٔ انتخاب‌شده','Selected network'], currentNetwork:['اتصال فعلی','Current connection'],
  notConnected:['متصل نیست','Not connected'], gatewayUnnamed:['وای‌فای متصل (نام نامشخص)','Connected Wi-Fi (name unavailable)'],
  chooseActive:['برای بررسی این شبکه، اول در تنظیمات وای‌فای دستگاه به آن وصل شو و بعد فهرست را تازه کن.','To check this network, connect to it in your device’s Wi-Fi settings, then refresh the list.'],
  progress:['پیشرفت بررسی','Audit progress'], progressCount:['{done} از {total} سرویس بررسی شد','{done} of {total} services checked'],
  audit_interrupted:['بررسی کامل نشد. فقط نتیجه‌های دریافت‌شده نمایش داده می‌شوند.','The audit did not finish. Only results already received are shown.'],
- auditSection:['۰۲ / عیب‌یابی','02 / DIAGNOSTICS'], auditTitle:['بررسی مودم متصل','Check the connected router'],
+ auditSection:['۰۲ / عیب‌یابی','02 / DIAGNOSTICS'], auditTitle:['جزئیات شبکه و بررسی مودم','Network details & router check'],
  auditHelp:['پنج اتصال کوتاه TCP، بدون ارسال رمز یا دادهٔ برنامه، فقط به دروازهٔ خصوصی همین اتصال.','Five brief TCP connections to the current private Wi-Fi gateway. No login or application data is sent.'],
  consent:['این مودم متعلق به من است یا اجازهٔ بررسی‌اش را دارم.','I own this router or have permission to check it.'],
  auditStart:['شروع بررسی','Start audit'], ports:['وضعیت سرویس‌ها','Service results'],
@@ -72,7 +92,7 @@ const text = {
 };
 const aliases = { update_offline:'update_network', update_no_candidate:'update_not_available', update_invalid_asset:'update_invalid', update_stage_failed:'update_install_failed', update_unsupported:'update_unavailable', cooldown:'audit_busy', timeout:'audit_timeout', no_gateway:'no_route', wifi_error:'wifi_unavailable', stale_route:'stale_scope', language_invalid:'invalid_language', save_failed:'settings_save_failed', update_disabled:'update_unavailable', update_check_failed:'update_network', update_download_failed:'update_network', invalid_update:'update_invalid', install_failed:'update_install_failed', update_failed:'update_install_failed' };
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(e => [e.id,e]));
-let lang='fa', settings=null, status=null, report=null, busy=false, settingsBusy=true, updating=false, updateFound=false, staged=null, openingFolder=false;
+let lang='en', settings=null, status=null, report=null, busy=false, settingsBusy=true, updating=false, updateFound=false, staged=null, openingFolder=false;
 let activeIndex=-1, selectedIndex=-1;
 const notices={};
 function t(key, vars={}){return (text[key]?.[lang==='fa'?0:1] ?? '').replace(/\{(\w+)\}/g,(_,n)=>String(vars[n]??''));}
@@ -110,6 +130,19 @@ function controls(){
   ui['update-confirm'].hidden=!updateFound||Boolean(staged);
   ui['update-install'].disabled=updating||!updateFound||Boolean(staged);
 }
+function securityLabel(raw){
+  const value=String(raw||'').trim();
+  return /^(open|none|--)$/i.test(value)?t('securityOpen'):(value||t('securityUnknown'));
+}
+function assessmentKeys(network){
+  const security=String(network.security||'').trim().toUpperCase();
+  const sec=/^(OPEN|NONE|--)$/.test(security)?'securityTipOpen'
+    : /\b(WEP|TKIP|WPA1)\b|\bWPA\b(?![- ]?(?:2|3))/.test(security)?'securityTipLegacy'
+    : /WPA[- ]?[23]|\bOWE\b/.test(security)?'securityTipModern':'securityTipUnknown';
+  const s=network.signal;
+  const signal=!Number.isInteger(s)||s<0||s>100?'signalTipUnknown':(s<35?'signalTipWeak':(s<65?'signalTipFair':'signalTipGood'));
+  return [sec,signal];
+}
 function renderSelection(){
   const network=status?.networks[selectedIndex];
   const fallback=status?.scope&&activeIndex<0&&selectedIndex<0;
@@ -118,6 +151,30 @@ function renderSelection(){
   const current=(selectedIndex>=0&&selectedIndex===activeIndex)||fallback;
   ui['selected-badge'].textContent=t(current?'currentNetwork':'notConnected');
   ui['selected-badge'].classList.toggle('open',Boolean(current));
+  ui['selected-details'].replaceChildren();
+  ui['advice-items'].replaceChildren();
+  ui['selected-details'].hidden=!network;
+  ui['selected-tips'].hidden=!network;
+  if(!network)return;
+  const number=n=>Number.isInteger(n)&&n>0?fmt(n):'';
+  const signal=Number.isInteger(network.signal)&&network.signal>=0&&network.signal<=100?t('percent',{value:fmt(network.signal)}):'';
+  const freq=number(network.frequency_mhz);
+  const fields={
+    security:securityLabel(network.security),
+    signal,
+    channel:number(network.channel),
+    band:String(network.band||'').trim(),
+    frequency:freq?t('mhz',{value:freq}):'',
+    accessPoints:number(network.aps)
+  };
+  for(const [key,value] of Object.entries(fields)){
+    const card=el('div','','metadata-item');
+    const dd=el('dd',value||t('signalUnknown'));
+    dd.dir='auto';
+    card.append(el('dt',t(key)),dd);
+    ui['selected-details'].append(card);
+  }
+  for(const key of assessmentKeys(network))ui['advice-items'].append(el('li',t(key)));
 }
 function chooseNetwork(index){
   if(busy||!status||selectedIndex===index)return;
@@ -148,7 +205,7 @@ function renderWifi(){
     button.setAttribute('aria-controls','selection');
     button.addEventListener('click',()=>chooseNetwork(index));
     const name=el('bdi',n.ssid,current?'active':'');
-    const security=String(n.security||'').toUpperCase()==='OPEN'?t('securityOpen'):(n.security||t('securityUnknown'));
+    const security=securityLabel(n.security);
     label.append(name,el('small',(current?t('connected')+' · ':'')+security));
     button.append(label,el('span',n.signal===-1?t('signalUnknown'):t('percent',{value:fmt(n.signal)}),'pill'),el('span','›','row-arrow'));
     row.append(button);
@@ -195,6 +252,8 @@ function localize(){
   for(const e of document.querySelectorAll('[data-ta]'))e.setAttribute('aria-label',t(e.dataset.ta));
   ui['settings-language'].value=lang;
   ui['settings-version'].textContent=settings?.version?'v'+settings.version:'—';
+  ui['sidebar-version'].textContent=settings?.version?'v'+settings.version:'';
+  ui['sidebar-version'].hidden=!settings?.version;
   renderWifi();
   renderReport();
   Object.keys(notices).forEach(renderNote);
@@ -216,7 +275,7 @@ async function readSettings(){
   controls();
   try{
     settings=await request('/api/settings');
-    lang=settings.language==='en'?'en':'fa';
+    lang=settings.language==='fa'?'fa':'en';
     note('settings-state','');
   }catch(e){settings=null;note('settings-state',errorKey(e),true);}
   finally{settingsBusy=false;localize();}

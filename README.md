@@ -1,10 +1,10 @@
 # خانه‌نت · Khaneh Net
 
-A Persian, right-to-left desktop Wi-Fi dashboard for checking your **own** currently connected home router. It reads the operating system's Wi-Fi inventory and, after explicit confirmation, checks a few common TCP services on the current private Wi-Fi gateway. The interface opens in your browser and is served only to your own device on an ephemeral IPv4 loopback port.
+A bilingual desktop-style Wi-Fi dashboard for viewing nearby Wi-Fi and checking your **own** currently connected home router. English is the default for new profiles; Settings can switch to right-to-left Persian and preserves your choice. It reads the operating system's Wi-Fi inventory and, after explicit confirmation, checks a few common TCP services on the current private Wi-Fi gateway. The interface opens in your browser and is served only to your own device on an ephemeral IPv4 loopback port.
 
 ## پیش‌نمایش / Screenshot
 
-![داشبورد فارسی خانه‌نت با اطلاعات نمونه](docs/live-fa.webp)
+![داشبورد فارسی خانه‌نت با اطلاعات نمونه](docs/survey-en.webp)
 
 تصویر از خود برنامه با داده‌های آزمایشی گرفته شده است؛ شبکه و نتیجهٔ واقعی نیستند.
 
@@ -18,6 +18,10 @@ A Persian, right-to-left desktop Wi-Fi dashboard for checking your **own** curre
 ۲. برنامه را اجرا کن و دروازهٔ فعال را بررسی کن. شبکه‌های دیگر فقط برای مشاهده‌اند.  
 ۳. در فهرست، شبکهٔ متصل را انتخاب کن، مالکیت یا اجازهٔ بررسی را تأیید کن و «شروع بررسی» را بزن. برای بررسی شبکه‌ای دیگر، اول از تنظیمات سیستم به وای‌فای خودت وصل شو.  
 ۴. نتیجهٔ هر سرویس به‌محض آماده‌شدن کنار فهرست ظاهر می‌شود. پیشنهادهای بازبینی را در همان پنل ببین. تنظیمات مودم به‌صورت خودکار تغییر نمی‌کنند.
+
+## Nearby Wi-Fi without connecting
+
+Select a visible network to see its reported signal, security mode, channel, band and frequency, and a distinct access-point count where the OS supplies enough information. Windows uses ordinary WLAN inventory and may require Location access; Linux uses the cached NetworkManager list. Missing or ambiguous radio data is shown as unavailable. The dashboard adds plain-language tips about weak signal and open/older security. No raw access-point identifiers are shown or saved. It does not associate with, send tests to, or check ports on an unconnected network. Nearby Wi-Fi radio details are not evidence of IP reachability or security vulnerabilities.
 
 ## Scope and interpretation
 
@@ -49,6 +53,6 @@ CGO_ENABLED=0 GOAMD64=v1 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=
 
 Tests use synthetic OS output, mocked home routers and one real local TCP listener. No external/router probes are run by the test suite. See the release notes for the platforms and hardware actually exercised for any build.
 
-## License
+## Design and licenses
 
-[MIT](LICENSE).
+The layout and color accents are inspired by [LinkSunder](https://github.com/kavianpcx/linksunder). Home Net has its own icon and UI assets. The Windows icon is embedded in the EXE via the checked-in Windows x64 COFF resource; regenerate it from `artwork/khaneh-net.ico` with `rsrc -arch amd64 -ico artwork/khaneh-net.ico -o app_icon_windows_amd64.syso` ([rsrc v0.10.2](https://github.com/akavel/rsrc/releases/tag/v0.10.2)). The Persian typeface is the bundled [Vazirmatn v33.003](https://github.com/rastikerdar/vazirmatn/tree/v33.003) under the [SIL Open Font License](OFL-Vazirmatn.txt); it makes no external network request. The app code is [MIT](LICENSE).

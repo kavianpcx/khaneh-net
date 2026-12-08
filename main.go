@@ -24,14 +24,18 @@ import (
 	"time"
 )
 
-//go:embed web/*
+//go:embed web/* OFL-Vazirmatn.txt
 var assets embed.FS
 
 type wifi struct {
-	SSID     string `json:"ssid"`
-	Signal   int    `json:"signal"`
-	Security string `json:"security"`
-	Active   bool   `json:"active"`
+	SSID         string `json:"ssid"`
+	Signal       int    `json:"signal"`
+	Security     string `json:"security"`
+	Active       bool   `json:"active"`
+	Channel      int    `json:"channel"`
+	Band         string `json:"band"`
+	FrequencyMHz int    `json:"frequency_mhz"`
+	APs          int    `json:"aps"`
 }
 type target struct {
 	ip, source      netip.Addr
@@ -86,7 +90,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
 	ip, _, e := net.SplitHostPort(r.RemoteAddr)
 	if e != nil || ip != "127.0.0.1" || r.Host != s.host {
 		http.Error(w, "Forbidden", 403)
@@ -100,7 +104,7 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 25*time.Second)
 	defer cancel()
 	switch r.URL.Path {
-	case "/", "/style.css", "/app.js", "/icon.svg":
+	case "/", "/style.css", "/app.js", "/icon.svg", "/vazirmatn.woff2":
 		if r.Method != "GET" {
 			http.Error(w, "Method not allowed", 405)
 			return
@@ -114,8 +118,20 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.NotFound(w, r)
 			return
 		}
-		w.Header().Set("Content-Type", map[string]string{".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml"}[filepath.Ext(file)])
+		w.Header().Set("Content-Type", map[string]string{".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2"}[filepath.Ext(file)])
 		w.Write(data)
+	case "/font-license":
+		if r.Method != http.MethodGet {
+			http.Error(w, "Method not allowed", 405)
+			return
+		}
+		doc, err := fs.ReadFile(assets, "OFL-Vazirmatn.txt")
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Write(doc)
 	case "/api/settings", "/api/settings/language", "/api/update/check", "/api/update/install", "/api/update/open-folder":
 		s.serveSettings(w, r)
 	case "/api/status":

@@ -1,90 +1,139 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>خانه‌نت | بررسی مودم</title>
+<title>Khaneh Net | Router diagnostics</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 </head>
 <body>
-<header class="wrap top">
- <div class="brand"><img src="/icon.svg" alt="" width="42" height="42"><div><strong data-t="brand">خانه‌نت</strong><small data-t="tagline">پایش شبکهٔ خانگی</small></div></div>
- <div class="top-actions"><div class="badge"><span aria-hidden="true"></span><span class="badge-text" data-t="local">اجرا روی همین دستگاه</span></div><button class="secondary settings-button" id="settings-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M10 3h4l.5 2.4 2 .9 2.1-1.2 2.8 2.8-1.2 2.1.9 2 .2.1-.1 2.9-2.4.5-.9 2 1.2 2.1-2.8 2.8-2.1-1.2-2 .9-.5 2.4h-4l-.5-2.4-2-.9-2.1 1.2-2.8-2.8 1.2-2.1-.9-2L2 15v-4l2.4-.5.9-2-1.2-2.1 2.8-2.8L9 4.8l1-.4Z" transform="translate(0 0) scale(.93)"/></svg><span data-t="settings">تنظیمات</span></button></div>
-</header>
-<main class="wrap">
- <section class="hero" aria-labelledby="headline">
-  <div class="label" data-t="dashboard">داشبورد عیب‌یابی</div>
-  <h1 id="headline" data-t="headline">مودم خانه‌ات زیر ذره‌بین</h1>
-  <p data-t="intro">سیگنال وای‌فای را ببین، سرویس‌های معمول مودم را بررسی کن و بدان چه تنظیماتی ارزش بازبینی دارند.</p>
-  <div class="stats">
-   <div><small data-t="gateway">دروازهٔ فعال</small><strong id="gateway" dir="ltr">…</strong></div>
-   <div><small data-t="visible">شبکه‌های قابل رؤیت</small><strong id="count">…</strong></div>
-   <div><small data-t="scope">دامنهٔ بررسی</small><strong data-t="scopeVal">فقط مودم متصل</strong></div>
+<div class="app-shell">
+ <aside class="sidebar">
+  <a class="brand" href="#overview"><img src="/icon.svg" alt="" width="34" height="34"><div><strong data-t="brand">Khaneh Net</strong><small data-t="tagline">Home network diagnostics</small></div></a>
+  <div class="sidebar-title" data-t="workspace">Network workspace</div>
+  <nav class="navigation" data-ta="navigation" aria-label="Workspace navigation">
+   <a class="nav-link" href="#overview">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span data-t="overview">Overview</span>
+   </a>
+   <a class="nav-link" href="#networks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 9a15 15 0 0 1 18 0m-15 4a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0"/><circle cx="12" cy="21" r="1" fill="currentColor" stroke="none"/></svg>
+    <span data-t="wifiTitle">Nearby networks</span>
+   </a>
+   <button class="nav-link settings-button" id="settings-open" type="button" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span data-t="settings">Settings</span>
+   </button>
+  </nav>
+  <div class="sidebar-bottom">
+   <div class="device-safe">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 4.5 6v5c0 4.5 3.1 8 7.5 10 4.4-2 7.5-5.5 7.5-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+    <strong data-t="localOnly">Private by default.</strong>
+    <p data-t="localDetail">No account. No network history uploaded.</p>
+   </div>
+   <small id="sidebar-version" class="version" dir="ltr"></small>
   </div>
+ </aside>
+ <div class="workspace-main">
+ <header class="top">
+  <div class="breadcrumbs"><span data-t="workspace">Network workspace</span><span aria-hidden="true" class="crumb-arrow">›</span><strong data-t="overview">Overview</strong></div>
+  <div class="badge"><span class="status-dot" aria-hidden="true"></span><span data-t="local">Runs on this device</span></div>
+ </header>
+ <main class="wrap" id="overview">
+ <section class="intro" aria-labelledby="headline">
+  <div class="eyebrow" data-t="dashboard">Diagnostics dashboard</div>
+  <h1 id="headline" data-t="headline">Take a closer look at your router</h1>
+  <p data-t="intro">See Wi-Fi signal strength, check common services on your router, and find settings worth reviewing.</p>
+ </section>
+ <section class="hero" aria-labelledby="hero-title">
+  <div>
+   <div class="eyebrow" data-t="heroKicker">Wi-Fi inventory</div>
+   <h2 id="hero-title" data-t="heroTitle">Know what’s around you.</h2>
+   <p data-t="heroHelp">Read Wi-Fi details without joining a network. Run port checks only on your own connected router.</p>
+   <a href="#networks" class="primary hero-cta"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 9a15 15 0 0 1 18 0m-15 4a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0"/><circle cx="12" cy="21" r="1" fill="currentColor" stroke="none"/></svg><span data-t="exploreNetworks">Explore nearby Wi-Fi</span></a>
+  </div>
+  <div class="hero-graphic" aria-hidden="true">
+   <div class="radar"><span></span><i></i><b></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.35"><path d="M3 9a15 15 0 0 1 18 0m-15 4a10 10 0 0 1 12 0m-9 4a5 5 0 0 1 6 0"/><circle cx="12" cy="21" r="1" fill="currentColor" stroke="none"/></svg></div>
+   <span data-t="localSurvey">Local survey</span>
+  </div>
+ </section>
+ <section class="stats" data-ta="overview" aria-label="Overview">
+   <div><small data-t="gateway">Active gateway</small><strong id="gateway" dir="ltr">…</strong></div>
+   <div><small data-t="visible">Visible networks</small><strong id="count">…</strong></div>
+   <div><small data-t="scope">Port-check scope</small><strong data-t="scopeVal">Connected router only</strong></div>
  </section>
  <div class="columns">
- <section class="panel" aria-labelledby="wifi-title">
-  <div class="panel-head"><div><div class="eyebrow" data-t="wifiSection">۰۱ / وای‌فای</div><h2 id="wifi-title" data-t="wifiTitle">شبکه‌های اطراف</h2></div><button id="refresh" type="button" class="secondary" data-t="refresh">تازه‌سازی</button></div>
-  <p class="muted" data-t="wifiHelp">برای تغییر شبکه، از تنظیمات وای‌فای سیستم استفاده کن؛ شبکه‌های اطراف فقط نمایش داده می‌شوند.</p>
-  <div id="wifi-state" class="note" role="status">در حال خواندن فهرست…</div>
-  <ul id="wifi-list" class="list" aria-label="شبکه‌های قابل رؤیت" data-ta="visible"></ul>
+ <section class="panel" id="networks" aria-labelledby="wifi-title">
+  <div class="panel-head"><div><div class="eyebrow" data-t="wifiSection">01 / WI-FI</div><h2 id="wifi-title" data-t="wifiTitle">Nearby networks</h2></div><button id="refresh" type="button" class="secondary" data-t="refresh">Refresh</button></div>
+  <p class="muted" data-t="wifiHelp">Select any network to read details reported by your device. Selecting does not connect to it.</p>
+  <div id="wifi-state" class="note" role="status">Reading the Wi-Fi list…</div>
+  <ul id="wifi-list" class="list" aria-label="Visible networks" data-ta="visible"></ul>
  </section>
  <section class="panel" aria-labelledby="audit-title">
-  <div class="panel-head"><div><div class="eyebrow" data-t="auditSection">۰۲ / عیب‌یابی</div><h2 id="audit-title" data-t="auditTitle">بررسی مودم متصل</h2></div></div>
+  <div class="panel-head"><div><div class="eyebrow" data-t="auditSection">02 / DIAGNOSTICS</div><h2 id="audit-title" data-t="auditTitle">Network details &amp; router check</h2></div></div>
   <div id="selection" class="selected-network" hidden>
-   <div><small data-t="selectedNetwork">شبکهٔ انتخاب‌شده</small><bdi id="selected-ssid"></bdi></div>
-   <span id="selected-badge" class="pill"></span>
+   <div class="selection-top">
+    <div><small data-t="selectedNetwork">Selected network</small><bdi id="selected-ssid"></bdi></div>
+    <span id="selected-badge" class="pill"></span>
+   </div>
+   <dl id="selected-details" class="metadata" hidden></dl>
+   <div id="selected-tips" class="metadata-tips" hidden>
+    <div class="tip-head"><strong data-t="assessment">Read-only assessment</strong><span class="pill" data-t="deviceReported">Reported by your device</span></div>
+    <ul id="advice-items"></ul>
+   </div>
   </div>
-  <p class="muted" data-t="auditHelp">پنج اتصال کوتاه TCP، بدون ارسال رمز یا دادهٔ برنامه، فقط به دروازهٔ خصوصی همین اتصال.</p>
-  <label class="consent"><input id="consent" type="checkbox"><span data-t="consent">این مودم متعلق به من است یا اجازهٔ بررسی‌اش را دارم.</span></label>
-  <button id="audit" class="primary" type="button" disabled data-t="auditStart">شروع بررسی</button>
-  <div class="note" id="audit-state" role="status">ابتدا منتظر شناسایی مودم بمان.</div>
+  <h3 class="audit-subhead" data-t="auditOnly">Port check · connected router only</h3>
+  <p class="muted" data-t="auditHelp">Five brief TCP connections to the current private Wi-Fi gateway. No login or application data is sent.</p>
+  <label class="consent"><input id="consent" type="checkbox"><span data-t="consent">I own this router or have permission to check it.</span></label>
+  <button id="audit" class="primary" type="button" disabled data-t="auditStart">Start audit</button>
+  <div class="note" id="audit-state" role="status">Finding the active gateway…</div>
   <div id="audit-progress" class="audit-progress" hidden>
-   <div class="progress-label"><span data-t="progress">پیشرفت بررسی</span><strong id="progress-count" aria-live="polite"></strong></div>
+   <div class="progress-label"><span data-t="progress">Audit progress</span><strong id="progress-count" aria-live="polite"></strong></div>
    <progress id="progress-bar" max="5" value="0" aria-labelledby="progress-count"></progress>
   </div>
-  <ul id="port-list" class="list" aria-label="وضعیت سرویس‌ها" data-ta="ports"></ul>
-  <p id="ports-help" class="muted" hidden data-t="portsHelp">«باز» فقط یعنی اتصال برقرار شد، نه اینکه سرویس امن یا از اینترنت قابل دسترس است. زمان نمایش‌داده‌شده، تأخیر برقراری همان اتصال است.</p>
+  <ul id="port-list" class="list" aria-label="Service results" data-ta="ports"></ul>
+  <p id="ports-help" class="muted" hidden data-t="portsHelp">“Open” means the connection succeeded. It does not show whether a service is safe or accessible from the internet. Timing is for that connection only.</p>
  </section>
  </div>
  <section class="panel checklist" aria-labelledby="check-title">
-  <div class="eyebrow" data-t="checkSection">۰۳ / تنظیمات پیشنهادی</div><h2 id="check-title" data-t="checkTitle">چه چیزهایی را در پنل مودم چک کنم؟</h2>
+  <div class="eyebrow" data-t="checkSection">03 / ROUTER CHECKLIST</div><h2 id="check-title" data-t="checkTitle">What should I check in my router settings?</h2>
   <div class="checks">
-   <article><strong data-t="cryptoTitle">رمزنگاری وای‌فای</strong><p data-t="cryptoHelp">در صورت پشتیبانی از WPA3 یا WPA2-AES و یک رمز یکتا استفاده کن. نام حالت امنیتی در فهرست از سیستم‌عامل می‌آید.</p></article>
-   <article><strong data-t="firmwareTitle">فرم‌ور به‌روز</strong><p data-t="firmwareHelp">مدل و نسخه را در پنل مودم با راهنمای سازنده مقایسه کن. این ابزار نسخهٔ فرم‌ور را حدس نمی‌زند.</p></article>
-   <article><strong data-t="accessTitle">دسترسی مدیریتی</strong><p data-t="accessHelp">مدیریت از اینترنت، WPS و سرویس‌هایی را که نیاز نداری خاموش کن. باز بودن یک پورت داخلی به معنی باز بودن از اینترنت نیست.</p></article>
+   <article><strong data-t="cryptoTitle">Wi-Fi encryption</strong><p data-t="cryptoHelp">Where supported, use WPA3 or WPA2-AES and a unique password. Security modes in the list are reported by your device.</p></article>
+   <article><strong data-t="firmwareTitle">Firmware updates</strong><p data-t="firmwareHelp">Compare the model and firmware version in your router settings with the manufacturer’s guidance. This app does not detect firmware versions.</p></article>
+   <article><strong data-t="accessTitle">Admin access</strong><p data-t="accessHelp">Turn off remote administration, WPS and services you do not need. An open local port is not necessarily open to the internet.</p></article>
   </div>
  </section>
 </main>
-<footer class="wrap"><span data-t="footer">خانه‌نت · بدون حساب کاربری یا ارسال گزارش</span><span data-t="quit">برای خروج، پنجرهٔ برنامه را ببند.</span></footer>
+<footer class="wrap"><span data-t="footer">Khaneh Net · No account or report uploads</span><span data-t="quit">To quit, close the app’s console window.</span> <a href="/font-license" target="_blank" rel="noopener" data-t="fontLicense">Font license</a></footer>
+ </div>
+</div>
 <dialog id="settings-dialog" aria-labelledby="settings-title">
- <div class="panel-head dialog-head"><div><div class="eyebrow" data-t="preferences">ترجیحات برنامه</div><h2 id="settings-title" data-t="settings">تنظیمات</h2></div><button type="button" class="secondary" id="settings-close" data-t="close">بستن</button></div>
+ <div class="panel-head dialog-head"><div><div class="eyebrow" data-t="preferences">App preferences</div><h2 id="settings-title" data-t="settings">Settings</h2></div><button type="button" class="secondary" id="settings-close" data-t="close">Close</button></div>
  <div class="settings-section">
-  <h3 data-t="language">زبان</h3>
-  <p class="muted" id="language-help" data-t="languageHelp">زبان و جهت نمایش را انتخاب کن. انتخابت روی همین دستگاه ذخیره می‌شود.</p>
+  <h3 data-t="language">Language</h3>
+  <p class="muted" id="language-help" data-t="languageHelp">Choose the display language and direction. Your choice is saved on this device.</p>
   <div class="settings-actions">
    <select id="settings-language" aria-describedby="language-help" data-ta="language">
     <option value="fa" lang="fa">فارسی</option><option value="en" lang="en">English</option>
    </select>
-   <button id="settings-save" class="secondary" type="button" data-t="save">ذخیره</button>
+   <button id="settings-save" class="secondary" type="button" data-t="save">Save</button>
   </div>
   <div id="settings-state" class="note" role="status"></div>
  </div>
  <div class="settings-section">
-  <div class="panel-head"><h3 data-t="updates">به‌روزرسانی</h3><span class="pill version" id="settings-version" dir="ltr">…</span></div>
-  <p class="muted" data-t="updatesHelp">بررسی نسخه تنها پس از کلیک روی دکمه انجام می‌شود و به GitHub وصل می‌شود.</p>
-  <div class="settings-actions"><button id="update-check" class="secondary" type="button" data-t="updateCheck">بررسی نسخهٔ جدید</button></div>
+  <div class="panel-head"><h3 data-t="updates">Updates</h3><span class="pill version" id="settings-version" dir="ltr">…</span></div>
+  <p class="muted" data-t="updatesHelp">The app contacts GitHub only when you choose to check for a new version.</p>
+  <div class="settings-actions"><button id="update-check" class="secondary" type="button" data-t="updateCheck">Check for updates</button></div>
   <div id="update-state" class="note" role="status"></div>
   <div id="update-confirm" class="update-confirm" hidden>
-   <p class="muted" data-t="installHelp">در صورت تأیید، نسخه دانلود و اعتبارسنجی می‌شود. فایل فعلی دست‌نخورده می‌ماند.</p>
-   <button id="update-install" class="primary" type="button" data-t="updateInstall">دانلود و آماده‌سازی</button>
+   <p class="muted" data-t="installHelp">If you continue, the app downloads and verifies the update. Your current executable stays unchanged.</p>
+   <button id="update-install" class="primary" type="button" data-t="updateInstall">Download and prepare</button>
   </div>
   <div id="update-staged" class="update-confirm" hidden>
-   <p class="muted" data-t="replaceHelp">برای تکمیل به‌روزرسانی، برنامه را ببند و فایل اجرایی فعلی را با فایل آماده‌شده جایگزین کن.</p>
+   <p class="muted" data-t="replaceHelp">To finish updating, close the app and replace the old executable with the prepared file.</p>
    <bdi id="update-path" dir="ltr"></bdi>
-   <button id="update-open-folder" class="secondary" type="button" data-t="openFolder">باز کردن پوشه</button>
+   <button id="update-open-folder" class="secondary" type="button" data-t="openFolder">Open folder</button>
    <div id="update-folder-state" class="note" role="status"></div>
   </div>
  </div>
