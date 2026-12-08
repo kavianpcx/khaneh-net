@@ -112,12 +112,16 @@ jobs:
       - name: Archive the exact tested executable
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path dist | Out-Null
+          New-Item -ItemType Directory -Path dist,package | Out-Null
+          Copy-Item '${{ matrix.exe }}','README.md' -Destination package
+          # Keep the existing three-entry archive contract, including for v0.2.0 updater clients.
+          $license = (Get-Content LICENSE -Raw) + "`n--- Bundled font ---`n" + (Get-Content OFL-Vazirmatn.txt -Raw)
+          Set-Content -LiteralPath 'package/LICENSE' -Value $license -Encoding utf8NoBOM
           if ($IsWindows) {
             Copy-Item '${{ matrix.exe }}' 'dist/khaneh-net-windows-amd64.exe'
-            Compress-Archive -Path '${{ matrix.exe }}','README.md','LICENSE','OFL-Vazirmatn.txt' -DestinationPath 'dist/khaneh-net-windows-amd64.zip'
+            Compress-Archive -Path 'package/*' -DestinationPath 'dist/khaneh-net-windows-amd64.zip'
           } else {
-            tar -czf dist/khaneh-net-linux-amd64.tar.gz '${{ matrix.exe }}' README.md LICENSE OFL-Vazirmatn.txt
+            tar -czf dist/khaneh-net-linux-amd64.tar.gz -C package '${{ matrix.exe }}' README.md LICENSE
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
