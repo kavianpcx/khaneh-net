@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish tested v0.2.3 preview
+        description: Publish tested v0.2.4 preview
         required: false
         default: false
         type: boolean
@@ -104,8 +104,12 @@ jobs:
             $bad = Invoke-WebRequest -Uri "$url/api/audit" -Method Post -Headers @{Origin=$url} -SkipHttpErrorCheck -TimeoutSec 10
             if ($bad.StatusCode -ne 403) { throw 'Unapproved request was not rejected' }
             $prefs = Invoke-RestMethod -Uri "$url/api/settings" -TimeoutSec 10
-            if ($prefs.language -ne 'en' -or $prefs.version -ne '0.2.3' -or -not $prefs.token) { throw 'Default preferences failed' }
+            if ($prefs.language -ne 'en' -or $prefs.version -ne '0.2.4' -or -not $prefs.token) { throw 'Default preferences failed' }
             $headers = @{Origin=$url; 'X-Khaneh-Token'=$prefs.token}
+            $ignored = Invoke-WebRequest -Uri "$url/api/wifi/refresh" -Method Post -Headers @{Origin=$url} -SkipHttpErrorCheck -TimeoutSec 10
+            if ($ignored.StatusCode -ne 403) { throw 'Unauthenticated Wi-Fi refresh allowed' }
+            $refresh = Invoke-RestMethod -Uri "$url/api/wifi/refresh" -Method Post -Headers $headers -TimeoutSec 23
+            if ($null -eq $refresh.networks -or -not $refresh.token) { throw 'Explicit Wi-Fi refresh reply was invalid' }
             $changed = Invoke-RestMethod -Uri "$url/api/settings/language?language=fa" -Method Post -Headers $headers -TimeoutSec 10
             if ($changed.language -ne 'fa') { throw 'Language change failed' }
             $blocked = Invoke-WebRequest -Uri "$url/api/update/check" -Method Post -Headers @{Origin=$url} -SkipHttpErrorCheck -TimeoutSec 10
@@ -212,7 +216,7 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum khaneh-net-windows-amd64.exe khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz > SHA256SUMS.txt
-          gh release create v0.2.3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Khaneh Net v0.2.3 preview" \
-            --notes "Khaneh Net now opens in its own application window, using WebView2 on Windows and GTK/WebKit on Linux. No browser tab opens by default. Nearby Wi-Fi analysis uses existing device-reported radio details only; ports still require a connected router. Includes the standalone Windows EXE and Linux package." \
+          gh release create v0.2.4 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Khaneh Net v0.2.4 preview" \
+            --notes "Native desktop app, with improved Windows Wi-Fi discovery and explicit Refresh. Shows a clear version, distinguishes permission and Wi-Fi adapter problems, and offers a Windows Location Settings shortcut only when requested. A usable Wi-Fi adapter and the OS permissions are still required. Nearby analysis does not connect to networks or probe access points." \
             khaneh-net-windows-amd64.exe khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz SHA256SUMS.txt

@@ -1,6 +1,7 @@
 'use strict';
 const text = {
  fontLicense:['مجوز فونت','Font license'],
+ appVersion:['نسخهٔ برنامه','App version'],
  fontLicenseLoading:['در حال خواندن مجوز…','Reading license…'],
  fontLicenseError:['نمایش مجوز فونت ممکن نشد.','Could not display the font license.'],
  workspace:['محیط شبکه','Network workspace'], navigation:['ناوبری محیط شبکه','Workspace navigation'], overview:['نمای کلی','Overview'],
@@ -34,7 +35,8 @@ const text = {
  dashboard:['داشبورد عیب‌یابی','Diagnostics dashboard'], headline:['مودم خانه‌ات زیر ذره‌بین','Take a closer look at your router'],
  intro:['سیگنال وای‌فای را ببین، سرویس‌های معمول مودم را بررسی کن و بدان چه تنظیماتی ارزش بازبینی دارند.','See Wi-Fi signal strength, check common services on your router, and find settings worth reviewing.'],
  gateway:['دروازهٔ فعال','Active gateway'], visible:['شبکه‌های قابل رؤیت','Visible networks'], scope:['دامنهٔ بررسی پورت','Port-check scope'], scopeVal:['فقط مودم متصل','Connected router only'],
- wifiSection:['۰۱ / وای‌فای','01 / WI-FI'], wifiTitle:['شبکه‌های اطراف','Nearby networks'], refresh:['تازه‌سازی','Refresh'],
+ wifiSection:['۰۱ / وای‌فای','01 / WI-FI'], wifiTitle:['شبکه‌های اطراف','Nearby networks'], refresh:['تازه‌سازی','Refresh'], refreshing:['در حال تازه‌سازی…','Refreshing…'],
+ wifiRefreshed:['فهرست دستگاه تازه شد: {count} شبکهٔ قابل مشاهده.','Wi-Fi list updated from your device: {count} visible.'],
  wifiHelp:['هر شبکه را انتخاب کن تا اطلاعات گزارش‌شده توسط دستگاه را ببینی. انتخاب به شبکه متصل نمی‌شود.','Select any network to read details reported by your device. Selecting does not connect to it.'],
  selectedNetwork:['شبکهٔ انتخاب‌شده','Selected network'], currentNetwork:['اتصال فعلی','Current connection'],
  notConnected:['متصل نیست','Not connected'], gatewayUnnamed:['وای‌فای متصل (نام نامشخص)','Connected Wi-Fi (name unavailable)'],
@@ -50,7 +52,7 @@ const text = {
  cryptoTitle:['رمزنگاری وای‌فای','Wi-Fi encryption'], cryptoHelp:['در صورت پشتیبانی از WPA3 یا WPA2-AES و یک رمز یکتا استفاده کن. نام حالت امنیتی در فهرست از سیستم‌عامل می‌آید.','Where supported, use WPA3 or WPA2-AES and a unique password. Security modes in the list are reported by your device.'],
  firmwareTitle:['فرم‌ور به‌روز','Firmware updates'], firmwareHelp:['مدل و نسخه را در پنل مودم با راهنمای سازنده مقایسه کن. این ابزار نسخهٔ فرم‌ور را حدس نمی‌زند.','Compare the model and firmware version in your router settings with the manufacturer’s guidance. This app does not detect firmware versions.'],
  accessTitle:['دسترسی مدیریتی','Admin access'], accessHelp:['مدیریت از اینترنت، WPS و سرویس‌هایی را که نیاز نداری خاموش کن. باز بودن یک پورت داخلی به معنی باز بودن از اینترنت نیست.','Turn off remote administration, WPS and services you do not need. An open local port is not necessarily open to the internet.'],
- footer:['خانه‌نت · بدون حساب کاربری یا ارسال گزارش','Khaneh Net · No account or report uploads'], quit:['برای خروج، پنجرهٔ برنامه را ببند.','To quit, close the app’s console window.'],
+ footer:['خانه‌نت · بدون حساب کاربری یا ارسال گزارش','Khaneh Net · No account or report uploads'], quit:['برای خروج، پنجرهٔ خانه‌نت را ببند.','Close the Khaneh Net window to quit.'],
  preferences:['ترجیحات برنامه','App preferences'], settings:['تنظیمات','Settings'], close:['بستن','Close'], language:['زبان','Language'], save:['ذخیره','Save'],
  languageHelp:['زبان و جهت نمایش را انتخاب کن. انتخابت روی همین دستگاه ذخیره می‌شود.','Choose the display language and direction. Your choice is saved on this device.'],
  updates:['به‌روزرسانی','Updates'], updatesHelp:['بررسی نسخه تنها پس از کلیک روی دکمه انجام می‌شود و به GitHub وصل می‌شود.','The app contacts GitHub only when you choose to check for a new version.'],
@@ -73,8 +75,16 @@ const text = {
  refused:['اتصال رد شد','Connection refused'], noResponse:['پاسخی نرسید','No response'],
  request_failed:['ارتباط با برنامه برقرار نشد. دوباره امتحان کن.','Could not reach the app. Try again.'],
  action_failed:['درخواست کامل نشد. دوباره امتحان کن.','Could not complete the request. Try again.'],
- wifi_unavailable:['فهرست وای‌فای در دسترس نیست. مجوز مکان ویندوز یا NetworkManager لینوکس را بررسی کن.','Wi-Fi list unavailable. Check Windows Location access or Linux NetworkManager.'],
- wifi_none:['شبکه‌ای گزارش نشد. از روشن بودن وای‌فای و دسترسی مکان در ویندوز مطمئن شو.','No Wi-Fi networks were reported. Check that Wi-Fi is on and Location access is enabled on Windows.'],
+ wifiRefreshBoot:['در حال تازه‌سازی فهرست وای‌فای دستگاه…','Refreshing the Wi-Fi list from your device…'],
+ wifi_refresh_busy:['تازه‌سازی در جریان است. چند ثانیه صبر کن و دوباره امتحان کن.','A refresh is already in progress. Wait a few seconds and try again.'],
+ wifiOpenLocation:['باز کردن تنظیمات مکان ویندوز','Open Windows Location settings'],
+ wifiLocationOpened:['تنظیمات ویندوز باز شد. بعد از بررسی مجوز، به اینجا برگرد و «تازه‌سازی» را بزن.','Windows Settings opened. Check the permission, then return here and click Refresh.'],
+ wifiLocationFailed:['باز کردن تنظیمات مکان ممکن نشد. از مسیر بالا در تنظیمات ویندوز استفاده کن.','Could not open Location settings. Use the Windows Settings steps above.'],
+ wifi_permission:['ویندوز به برنامه اجازهٔ خواندن فهرست وای‌فای را نداد. در تنظیمات Windows ← Privacy & security ← Location، گزینهٔ Location services و دسترسی برنامه‌های دسکتاپ را بررسی کن؛ بعد «تازه‌سازی» را بزن.','Windows denied access to the Wi-Fi list. In Windows Settings → Privacy & security → Location, check Location services and desktop app access, then click Refresh.'],
+ wifi_adapter_unavailable:['دستگاه آداپتور وای‌فای فعالی گزارش نکرد. اگر فقط با کابل متصل هستی، برای دیدن شبکه‌های اطراف به آداپتور وای‌فای نیاز داری. آداپتور را در تنظیمات دستگاه فعال کن و «تازه‌سازی» را بزن.','Your device did not report an available Wi-Fi adapter. If you only have Ethernet, you need a Wi-Fi adapter to see nearby networks. Enable it in system settings, then click Refresh.'],
+ wifi_disabled:['وای‌فای خاموش است. وای‌فای را روشن و حالت پرواز را بررسی کن، بعد «تازه‌سازی» را بزن.','Wi-Fi is off. Turn it on and check Airplane mode, then click Refresh.'],
+ wifi_unavailable:['فهرست وای‌فای دستگاه قابل خواندن نبود. اگر منوی وای‌فای خود دستگاه شبکه‌ها را نشان می‌دهد، «تازه‌سازی» را بزن و نسخهٔ برنامه را در بالای صفحه بررسی کن.','The system Wi-Fi list could not be read. If your device’s Wi-Fi menu shows networks, click Refresh and check the app version at the top.'],
+ wifi_none:['دستگاه فعلاً شبکه‌ای گزارش نکرد. فهرست وای‌فای خود دستگاه را هم ببین؛ اگر شبکه‌ای ظاهر شد، «تازه‌سازی» را بزن.','Your device reported no nearby networks. Check your device’s Wi-Fi menu; if networks appear there, click Refresh.'],
  no_route:['دروازهٔ خصوصی روی اتصال فعال وای‌فای پیدا نشد. به وای‌فای خانه وصل شو یا VPN را بررسی کن.','No private gateway on the active Wi-Fi interface. Connect to your home Wi-Fi or check your VPN.'],
  wifi_and_no_route:['فهرست وای‌فای و دروازهٔ خصوصی در دسترس نیستند. اتصال وای‌فای، مجوز مکان یا NetworkManager را بررسی کن.','Neither Wi-Fi inventory nor a private gateway is available. Check Wi-Fi, Location access or NetworkManager.'],
  stale_scope:['اتصال عوض شده است. فهرست را تازه کن و دوباره امتحان کن.','The connection changed. Refresh the list and try again.'],
@@ -118,7 +128,8 @@ function note(where, key, error=false, vars={}) {
 }
 function renderNote(where){
   const n=notices[where];
-  ui[where].textContent=n?.key ? t(n.key,n.vars) : '';
+  const vars=n?.key==='wifiRefreshed'?{count:fmt(status?.networks.length??0)}:n?.vars;
+  ui[where].textContent=n?.key ? t(n.key,vars) : '';
   ui[where].classList.toggle('error',Boolean(n?.error));
 }
 function errorKey(error,fallback='action_failed'){
@@ -126,8 +137,14 @@ function errorKey(error,fallback='action_failed'){
   return Object.hasOwn(text,code)?code:fallback;
 }
 function eligible(){return Boolean(status?.scope)&&(activeIndex>=0?selectedIndex===activeIndex:selectedIndex<0);}
+let refreshing=false, openingLocation=false;
+const unavailableInventory=new Set(['wifi_permission','wifi_adapter_unavailable','wifi_disabled','wifi_unavailable','wifi_and_no_route']);
 function controls(){
   ui.refresh.disabled=busy;
+  ui.refresh.textContent=t(refreshing?'refreshing':'refresh');
+  ui.refresh.setAttribute('aria-busy',String(refreshing));
+  ui['wifi-location'].hidden=settings?.platform!=='windows'||status?.notice_code!=='wifi_permission';
+  ui['open-location-settings'].disabled=busy||openingLocation;
   ui.consent.disabled=!eligible()||busy;
   ui.audit.disabled=!eligible()||!ui.consent.checked||busy;
   ui['analyze-wifi'].disabled=busy||!status?.networks[selectedIndex];
@@ -226,7 +243,8 @@ function chooseNetwork(index){
 }
 function renderWifi(){
   ui.gateway.textContent=status?status.gateway||'—':'…';
-  ui.count.textContent=status?fmt(status.networks.length):'…';
+  const unavailable=status&&unavailableInventory.has(status.notice_code);
+  ui.count.textContent=status?((unavailable&&!status.networks.length)?'—':fmt(status.networks.length)):'…';
   ui['wifi-list'].replaceChildren();
   for(const [index,n] of (status?.networks??[]).entries()){
     const current=index===activeIndex;
@@ -285,8 +303,7 @@ function localize(){
   for(const e of document.querySelectorAll('[data-ta]'))e.setAttribute('aria-label',t(e.dataset.ta));
   ui['settings-language'].value=lang;
   ui['settings-version'].textContent=settings?.version?'v'+settings.version:'—';
-  ui['sidebar-version'].textContent=settings?.version?'v'+settings.version:'';
-  ui['sidebar-version'].hidden=!settings?.version;
+  ui['app-version'].textContent=settings?.version?'v'+settings.version:(settingsBusy?'…':'—');
   renderWifi();
   renderReport();
   Object.keys(notices).forEach(renderNote);
@@ -327,30 +344,57 @@ async function saveLanguage(){
   }catch(e){note('settings-state',errorKey(e,'settings_save_failed'),true);}
   finally{settingsBusy=false;localize();}
 }
-async function refresh(){
+async function refresh(explicit=false){
   if(busy)return;
-  busy=true;
-  status=report=null;
-  activeIndex=selectedIndex=analyzedIndex=-1;
+  busy=refreshing=true;
+  const previous=status;
   ui.consent.checked=false;
-  renderWifi();
-  renderReport();
-  note('wifi-state','boot');
-  note('audit-state','gatewayLoading');
+  note('wifi-location-feedback','');
+  note('wifi-state',explicit?'wifiRefreshBoot':'boot');
+  if(!previous)note('audit-state','gatewayLoading');
   controls();
   try{
-    status=await request('/api/status');
+    let result;
+    if(explicit){
+      const token=settings?.token||status?.token||(await request('/api/status')).token;
+      result=await post('/api/wifi/refresh',token);
+    }else{
+      result=await request('/api/status');
+    }
+    status={...result,networks:Array.isArray(result.networks)?result.networks:[]};
     activeIndex=status.networks.findIndex(n=>n.active);
     selectedIndex=activeIndex;
+    analyzedIndex=-1;
+    report=null;
     renderWifi();
+    renderReport();
+    // A missing gateway blocks port checks, but does not mean nearby inventory failed.
     const code=status.notice_code;
-    const notice=code?errorKey({code},'wifi_unavailable'):(status.notice?(!status.gateway?'wifi_and_no_route':'wifi_unavailable'):(status.networks.length?'':'wifiEmpty'));
-    note('wifi-state',notice,Boolean(code||status.notice));
+    const inventoryIssue=code&&code!=='no_route'&&code!=='wifi_none';
+    if(inventoryIssue){
+      note('wifi-state',errorKey({code},'wifi_unavailable'),true);
+    }else if(!status.networks.length){
+      note('wifi-state','wifi_none');
+    }else{
+      note('wifi-state',explicit?'wifiRefreshed':'');
+    }
     note('audit-state',status.scope?'auditReady':'auditNoGateway',!status.scope);
   }catch(e){
     note('wifi-state',errorKey(e),true);
-    note('audit-state','auditUnavailable',true);
-  }finally{busy=false;controls();}
+    if(!previous)note('audit-state','auditUnavailable',true);
+  }finally{busy=refreshing=false;controls();}
+}
+async function openLocationSettings(){
+  if(openingLocation||busy||settings?.platform!=='windows'||status?.notice_code!=='wifi_permission')return;
+  openingLocation=true;
+  note('wifi-location-feedback','');
+  controls();
+  try{
+    const result=await post('/api/settings/location',settings.token);
+    if(result.opened!==true)throw new Error();
+    note('wifi-location-feedback','wifiLocationOpened');
+  }catch{note('wifi-location-feedback','wifiLocationFailed',true);}
+  finally{openingLocation=false;controls();}
 }
 async function audit(){
   if(busy||!eligible()||!ui.consent.checked)return;
@@ -454,7 +498,8 @@ async function openUpdateFolder(){
   }catch(e){note('update-folder-state',errorKey(e,'update_open_failed'),true);}
   finally{openingFolder=false;controls();}
 }
-ui.refresh.addEventListener('click',refresh);
+ui.refresh.addEventListener('click',()=>refresh(true));
+ui['open-location-settings'].addEventListener('click',openLocationSettings);
 async function openFontLicense(){
   const dialog=ui['font-license-dialog'];
   dialog.showModal();

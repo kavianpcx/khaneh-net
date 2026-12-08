@@ -189,3 +189,9 @@ dialog::backdrop { background: #090912c9; backdrop-filter: blur(3px); }
 .analysis-result #channel-result { color:var(--text); }
 .license-link{background:none;border:0;padding:0;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:2px}
 #font-license-text{color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;text-align:start}
+.runtime-identity { display:flex; align-items:center; gap:9px; }
+.build-badge { display:inline-flex; align-items:center; color:var(--muted); gap:5px; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:3px 7px; font-size:11px; white-space:nowrap; }
+.build-badge bdi { color:var(--accent); font:700 11px/1.5 ui-monospace,monospace; }
+@media(max-width:580px){ .runtime-identity .badge{display:none} }
+.wifi-location { margin-block-start:7px; }
+.wifi-location .secondary { font-size:11px; white-space:normal; text-align:start; }

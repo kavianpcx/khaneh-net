@@ -22,7 +22,7 @@ func (s *server) serveSettings(w http.ResponseWriter, r *http.Request) {
 			apiError(w, 405, "invalid_request")
 			return
 		}
-		reply(w, 200, map[string]string{"language": s.prefs.language(), "version": appVersion, "token": s.token})
+		reply(w, 200, map[string]string{"language": s.prefs.language(), "version": appVersion, "token": s.token, "platform": runtime.GOOS})
 		return
 	}
 	if r.Method != "POST" {
@@ -52,6 +52,18 @@ func (s *server) serveSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.URL.RawQuery != "" {
 		apiError(w, 400, "invalid_request")
+		return
+	}
+	if r.URL.Path == "/api/settings/location" {
+		if runtime.GOOS != "windows" {
+			apiError(w, http.StatusNotImplemented, "location_unavailable")
+			return
+		}
+		if err := openLocationSettings(); err != nil {
+			apiError(w, http.StatusInternalServerError, "location_open_failed")
+			return
+		}
+		reply(w, http.StatusOK, map[string]bool{"opened": true})
 		return
 	}
 	if s.updater == nil {

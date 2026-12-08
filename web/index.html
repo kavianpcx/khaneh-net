@@ -32,13 +32,15 @@
     <strong data-t="localOnly">Private by default.</strong>
     <p data-t="localDetail">No account. No network history uploaded.</p>
    </div>
-   <small id="sidebar-version" class="version" dir="ltr"></small>
   </div>
  </aside>
  <div class="workspace-main">
  <header class="top">
   <div class="breadcrumbs"><span data-t="workspace">Network workspace</span><span aria-hidden="true" class="crumb-arrow">›</span><strong data-t="overview">Overview</strong></div>
-  <div class="badge"><span class="status-dot" aria-hidden="true"></span><span data-t="local">Runs on this device</span></div>
+  <div class="runtime-identity">
+   <div class="badge"><span class="status-dot" aria-hidden="true"></span><span data-t="local">Runs on this device</span></div>
+   <div class="build-badge"><span data-t="appVersion">App version</span> <bdi id="app-version" dir="ltr">…</bdi></div>
+  </div>
  </header>
  <main class="wrap" id="overview">
  <section class="intro" aria-labelledby="headline">
@@ -65,9 +67,13 @@
  </section>
  <div class="columns">
  <section class="panel" id="networks" aria-labelledby="wifi-title">
-  <div class="panel-head"><div><div class="eyebrow" data-t="wifiSection">01 / WI-FI</div><h2 id="wifi-title" data-t="wifiTitle">Nearby networks</h2></div><button id="refresh" type="button" class="secondary" data-t="refresh">Refresh</button></div>
+  <div class="panel-head"><div><div class="eyebrow" data-t="wifiSection">01 / WI-FI</div><h2 id="wifi-title" data-t="wifiTitle">Nearby networks</h2></div><button id="refresh" type="button" class="secondary" aria-controls="wifi-state wifi-list" data-t="refresh">Refresh</button></div>
   <p class="muted" data-t="wifiHelp">Select any network to read details reported by your device. Selecting does not connect to it.</p>
   <div id="wifi-state" class="note" role="status">Reading the Wi-Fi list…</div>
+  <div id="wifi-location" class="wifi-location" hidden>
+   <button id="open-location-settings" class="secondary" type="button" data-t="wifiOpenLocation">Open Windows Location settings</button>
+   <div id="wifi-location-feedback" class="note" role="status"></div>
+  </div>
   <ul id="wifi-list" class="list" aria-label="Visible networks" data-ta="visible"></ul>
  </section>
  <section class="panel" aria-labelledby="audit-title">
@@ -116,7 +122,7 @@
   </div>
  </section>
 </main>
-<footer class="wrap"><span data-t="footer">Khaneh Net · No account or report uploads</span><span data-t="quit">To quit, close the app’s console window.</span> <button class="license-link" type="button" id="font-license-open" aria-haspopup="dialog" data-t="fontLicense">Font license</button></footer>
+<footer class="wrap"><span data-t="footer">Khaneh Net · No account or report uploads</span><span data-t="quit">Close the Khaneh Net window to quit.</span> <button class="license-link" type="button" id="font-license-open" aria-haspopup="dialog" data-t="fontLicense">Font license</button></footer>
  </div>
 </div>
 <dialog id="settings-dialog" aria-labelledby="settings-title">

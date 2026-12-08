@@ -19,9 +19,13 @@ A bilingual desktop-style Wi-Fi dashboard for viewing nearby Wi-Fi and checking 
 ۳. در فهرست، شبکهٔ متصل را انتخاب کن، مالکیت یا اجازهٔ بررسی را تأیید کن و «شروع بررسی» را بزن. برای بررسی شبکه‌ای دیگر، اول از تنظیمات سیستم به وای‌فای خودت وصل شو.  
 ۴. نتیجهٔ هر سرویس به‌محض آماده‌شدن کنار فهرست ظاهر می‌شود. پیشنهادهای بازبینی را در همان پنل ببین. تنظیمات مودم به‌صورت خودکار تغییر نمی‌کنند.
 
+## If nearby Wi-Fi is missing
+
+The version appears at the top of the desktop window. After updating, close the previous copy and open the new executable. Press **Refresh** to request a normal operating-system Wi-Fi refresh; the app never associates with a nearby network. On Windows, the app uses the Windows WLAN inventory and distinguishes a missing/disabled Wi-Fi adapter from location permission. If permission is denied, **Open Location settings** opens Windows Settings without changing any controls. See [Microsoft’s Wi-Fi access and location policy](https://learn.microsoft.com/en-us/windows/win32/nativewifi/wi-fi-access-location-changes). Linux needs Wi-Fi managed by NetworkManager.
+
 ## Nearby Wi-Fi without connecting
 
-Select a visible network to see its reported signal, security mode, channel, band and frequency, and a distinct access-point count where the OS supplies enough information. Choose **Analyze Wi-Fi signal** for a local summary, including how many other reported network names share the same primary channel and band. It is not a detection of traffic or a vulnerability. Windows uses ordinary WLAN inventory and may require Location access; Linux uses the cached NetworkManager list. Missing or ambiguous radio data is shown as unavailable. The dashboard adds plain-language tips about weak signal and open/older security. No raw access-point identifiers are shown or saved. It does not associate with, send tests to, or check ports on an unconnected network. Nearby Wi-Fi radio details are not evidence of IP reachability or security vulnerabilities.
+Select a visible network to see its reported signal, security mode, channel, band and frequency, and a distinct access-point count where the OS supplies enough information. Choose **Analyze Wi-Fi signal** for a local summary, including how many other reported network names share the same primary channel and band. It is not a detection of traffic or a vulnerability. Windows uses ordinary WLAN inventory and may require Location access; Linux starts from the cached NetworkManager list and refreshes it only when requested. Missing or ambiguous radio data is shown as unavailable. The dashboard adds plain-language tips about weak signal and open/older security. No raw access-point identifiers are shown or saved. It does not associate with, send tests to, or check ports on an unconnected network. Nearby Wi-Fi radio details are not evidence of IP reachability or security vulnerabilities.
 
 ## Scope and interpretation
 

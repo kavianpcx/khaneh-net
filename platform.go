@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net"
 	"net/netip"
+	"os"
 	"os/exec"
 	"regexp"
 	"runtime"
@@ -17,7 +18,11 @@ import (
 )
 
 func osOutput(ctx context.Context, name string, args ...string) (string, error) {
-	ctx, cancel := context.WithTimeout(ctx, 3500*time.Millisecond)
+	return osOutputWait(ctx, 3500*time.Millisecond, name, args...)
+}
+
+func osOutputWait(ctx context.Context, timeout time.Duration, name string, args ...string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, name, args...)
 	configureSubprocess(cmd)
@@ -164,37 +169,83 @@ func wifiProfile(out, device string) string {
 	}
 	return ""
 }
-func findWiFi(ctx context.Context) ([]wifi, error) {
-	switch runtime.GOOS {
-	case "linux":
-		out, e := osOutput(ctx, "env", "LC_ALL=C", "nmcli", "-t", "-e", "yes", "-f", "IN-USE,SSID,SIGNAL,SECURITY,BSSID,CHAN,FREQ", "device", "wifi", "list", "--rescan", "no")
-		if e != nil {
-			return nil, errOS
-		}
-		return linuxWiFi(out), nil
-	case "windows":
-		out, e := osOutput(ctx, "netsh.exe", "wlan", "show", "networks", "mode=bssid")
-		if e != nil {
-			return nil, errOS
-		}
-		n := windowsWiFi(out)
-		if len(n) == 0 {
-			return n, errors.New("هیچ شبکهٔ قابل‌نمایشی برنگشت. در ویندوز دسترسی Location و روشن بودن Wi-Fi را بررسی کنید.")
-		}
-		if status, e := osOutput(ctx, "netsh.exe", "wlan", "show", "interfaces"); e == nil {
-			for _, line := range strings.Split(status, "\n") {
-				if m := ssidActive.FindStringSubmatch(line); m != nil {
-					for i := range n {
-						n[i].Active = n[i].SSID == strings.TrimSpace(m[1])
-					}
-					break
-				}
+
+type wifiInventoryError struct{ code, detail string }
+
+func (e wifiInventoryError) Error() string { return e.detail }
+
+var (
+	wifiPermission  = wifiInventoryError{"wifi_permission", "The operating system denied access to the Wi-Fi list."}
+	wifiNoAdapter   = wifiInventoryError{"wifi_adapter_unavailable", "No Wi-Fi adapter was reported."}
+	wifiDisabled    = wifiInventoryError{"wifi_disabled", "The operating system reports Wi-Fi is turned off."}
+	wifiNone        = wifiInventoryError{"wifi_none", "No nearby networks have been reported yet."}
+	wifiUnavailable = wifiInventoryError{"wifi_unavailable", "The operating system Wi-Fi service is unavailable."}
+)
+
+func wifiErrorCode(err error) string {
+	var e wifiInventoryError
+	if errors.As(err, &e) {
+		return e.code
+	}
+	return wifiUnavailable.code
+}
+
+func findWiFi(ctx context.Context) ([]wifi, error)        { return osWiFiInventory(ctx, false) }
+func findWiFiRefresh(ctx context.Context) ([]wifi, error) { return osWiFiInventory(ctx, true) }
+
+func linuxWiFiInventory(ctx context.Context, refresh bool) ([]wifi, error) {
+	return linuxInventoryWith(ctx, refresh, osOutputWait)
+}
+
+func linuxInventoryWith(ctx context.Context, refresh bool,
+	run func(context.Context, time.Duration, string, ...string) (string, error)) ([]wifi, error) {
+	rescan, duration := "no", 3500*time.Millisecond
+	if refresh {
+		rescan, duration = "yes", 10*time.Second
+	}
+	out, err := run(ctx, duration, "env", "LC_ALL=C", "nmcli", "-t", "-e", "yes", "-f",
+		"IN-USE,SSID,SIGNAL,SECURITY,BSSID,CHAN,FREQ", "device", "wifi", "list", "--rescan", rescan)
+	nets := linuxWiFi(out)
+	if err == nil && len(nets) > 0 {
+		return nets, nil
+	}
+	if linuxWiFiPermission(err) {
+		return nil, wifiPermission
+	}
+
+	radio, radioErr := run(ctx, 2500*time.Millisecond, "env", "LC_ALL=C", "nmcli", "-t", "radio", "wifi")
+	if radioErr == nil && strings.TrimSpace(radio) == "disabled" {
+		return nil, wifiDisabled
+	}
+	devices, devErr := run(ctx, 2500*time.Millisecond, "env", "LC_ALL=C", "nmcli", "-t", "-e", "yes",
+		"-f", "DEVICE,TYPE,STATE", "device", "status")
+	if devErr == nil {
+		wireless := false
+		for _, line := range strings.Split(devices, "\n") {
+			f := splitNM(strings.TrimSuffix(line, "\r"))
+			if len(f) == 3 && f[1] == "wifi" {
+				wireless = true
+				break
 			}
 		}
-		return n, nil
-	default:
-		return nil, errOS
+		if !wireless {
+			return nil, wifiNoAdapter
+		}
 	}
+	if err != nil {
+		return nil, wifiUnavailable
+	}
+	return nil, wifiNone
+}
+
+func linuxWiFiPermission(err error) bool {
+	var e *exec.ExitError
+	if !errors.As(err, &e) {
+		return errors.Is(err, os.ErrPermission)
+	}
+	s := strings.ToLower(string(e.Stderr))
+	return strings.Contains(s, "not authorized") || strings.Contains(s, "permission denied") ||
+		strings.Contains(s, "not permitted") || strings.Contains(s, "insufficient privilege")
 }
 
 // radioObservation keeps the adapter-reported AP identity inside the parser.

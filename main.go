@@ -61,6 +61,9 @@ type server struct {
 	host, token     string
 	route           func(context.Context) (target, error)
 	wifi            func(context.Context) ([]wifi, error)
+	wifiRefresh     func(context.Context) ([]wifi, error)
+	wifiRefreshMu   sync.Mutex
+	lastWiFiRefresh time.Time
 	dial            func(context.Context, target, int) (time.Duration, error)
 	mu              sync.Mutex
 	busy            bool
@@ -130,33 +133,40 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Write(doc)
-	case "/api/settings", "/api/settings/language", "/api/update/check", "/api/update/install", "/api/update/open-folder":
+	case "/api/settings", "/api/settings/language", "/api/settings/location", "/api/update/check", "/api/update/install", "/api/update/open-folder":
 		s.serveSettings(w, r)
 	case "/api/status":
-		if r.Method != "GET" {
-			http.Error(w, "Method not allowed", 405)
+		if r.Method != http.MethodGet {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		result := dashboard{Networks: []wifi{}, Token: s.token}
-		if nets, e := s.wifi(ctx); e == nil {
-			result.Networks = nets
-		} else {
-			result.Notice = e.Error()
-			result.NoticeCode = "wifi_unavailable"
+		reply(w, http.StatusOK, s.collectDashboard(ctx, s.wifi))
+	case "/api/wifi/refresh":
+		if r.Method != http.MethodPost {
+			apiError(w, http.StatusMethodNotAllowed, "invalid_request")
+			return
 		}
-		if gateway, e := s.route(ctx); e == nil {
-			result.Gateway = gateway.ip.String()
-			result.Scope = s.scope(gateway)
-		} else {
-			if result.Notice != "" {
-				result.Notice += " "
-				result.NoticeCode = "wifi_and_no_route"
-			} else {
-				result.NoticeCode = "no_route"
-			}
-			result.Notice += e.Error()
+		if origin != "http://"+s.host || s.token == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Khaneh-Token")), []byte(s.token)) != 1 {
+			apiError(w, http.StatusForbidden, "forbidden")
+			return
 		}
-		reply(w, 200, result)
+		if r.ContentLength != 0 || len(r.TransferEncoding) != 0 || r.URL.RawQuery != "" {
+			apiError(w, http.StatusBadRequest, "invalid_request")
+			return
+		}
+		if !s.wifiRefreshMu.TryLock() {
+			apiError(w, http.StatusTooManyRequests, "wifi_refresh_busy")
+			return
+		}
+		defer s.wifiRefreshMu.Unlock()
+		now := time.Now()
+		if now.Sub(s.lastWiFiRefresh) < 4*time.Second {
+			w.Header().Set("Retry-After", "4")
+			apiError(w, http.StatusTooManyRequests, "wifi_refresh_busy")
+			return
+		}
+		s.lastWiFiRefresh = now
+		reply(w, http.StatusOK, s.collectDashboard(ctx, s.wifiRefresh))
 	case "/api/audit", "/api/audit/live":
 		live := r.URL.Path == "/api/audit/live"
 		if r.Method != "POST" {
@@ -270,6 +280,36 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 	}
 }
+
+// Keep Wi-Fi inventory errors separate from private-gateway availability.
+func (s *server) collectDashboard(ctx context.Context, inventory func(context.Context) ([]wifi, error)) dashboard {
+	result := dashboard{Networks: []wifi{}, Token: s.token}
+	if inventory != nil {
+		nets, err := inventory(ctx)
+		if len(nets) > 0 {
+			result.Networks = nets
+		}
+		if err != nil {
+			result.NoticeCode = wifiErrorCode(err)
+			result.Notice = err.Error()
+		} else if len(nets) == 0 {
+			result.NoticeCode = "wifi_none"
+		}
+	} else {
+		result.NoticeCode = "wifi_unavailable"
+	}
+	if s.route != nil {
+		gateway, err := s.route(ctx)
+		if err == nil {
+			result.Gateway = gateway.ip.String()
+			result.Scope = s.scope(gateway)
+		} else if result.NoticeCode == "" {
+			result.NoticeCode = "no_route"
+			result.Notice = err.Error()
+		}
+	}
+	return result
+}
 func (s *server) scope(t target) string {
 	m := hmac.New(sha256.New, []byte(s.token))
 	fmt.Fprintf(m, "%s|%s|%q|%q", t.ip, t.source, t.device, t.profile)
@@ -294,7 +334,7 @@ func main() {
 	if e != nil {
 		panic(e)
 	}
-	s := &server{host: l.Addr().String(), token: hex.EncodeToString(token), route: findRoute, wifi: findWiFi, dial: dialPort, prefs: defaultStore(), updater: newUpdater(appVersion)}
+	s := &server{host: l.Addr().String(), token: hex.EncodeToString(token), route: findRoute, wifi: findWiFi, wifiRefresh: findWiFiRefresh, dial: dialPort, prefs: defaultStore(), updater: newUpdater(appVersion)}
 	url := "http://" + s.host
 	h := &http.Server{Handler: s, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 8 * time.Second, WriteTimeout: 100 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
 	if len(os.Args) == 2 {
