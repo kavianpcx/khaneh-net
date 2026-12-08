@@ -49,7 +49,9 @@ static int khaneh_desktop(const char *url) {
   gtk_window_set_position(GTK_WINDOW(window), GTK_WIN_POS_CENTER);
   g_signal_connect(window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
-  GtkWidget *widget = webkit_web_view_new_ephemeral();
+  WebKitWebContext *context = webkit_web_context_new_ephemeral();
+  GtkWidget *widget = webkit_web_view_new_with_context(context);
+  g_object_unref(context);
   WebKitWebView *webview = WEBKIT_WEB_VIEW(widget);
   WebKitSettings *settings = webkit_web_view_get_settings(webview);
   webkit_settings_set_enable_developer_extras(settings, FALSE);

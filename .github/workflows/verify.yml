@@ -28,7 +28,7 @@ jobs:
           - os: windows-2022
             name: windows-amd64
             exe: Khaneh-Net.exe
-          - os: ubuntu-24.04
+          - os: ubuntu-22.04
             name: linux-amd64
             exe: khaneh-net
     runs-on: ${{ matrix.os }}
