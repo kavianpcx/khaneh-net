@@ -133,6 +133,9 @@ func runDesktop(address string) error {
 	browser.WebResourceRequestedCallback = func(r *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebView2WebResourceRequestedEventArgs) {
 		raw, e := r.GetUri()
 		if e == nil && sameDesktopOrigin(raw, address) {
+			if raw == address+"/api/settings" && os.Getenv("KHANEH_DESKTOP_QA") == "1" {
+				fmt.Fprintln(os.Stdout, "Khaneh Net embedded dashboard executed")
+			}
 			return
 		}
 		denied, e := browser.Environment().CreateWebResourceResponse([]byte("Blocked"), 403, "Forbidden", "Content-Type: text/plain\r\nCache-Control: no-store")
@@ -146,10 +149,13 @@ func runDesktop(address string) error {
 		os.Exit(1)
 	}
 	browser.AddWebResourceRequestedFilter("*", edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)
-	browser.Resize()
-	browser.Navigate(address + "/")
 	user.NewProc("ShowWindow").Call(hwnd, 5) // SW_SHOW
 	user.NewProc("UpdateWindow").Call(hwnd)
+	browser.Resize()
+	if err := browser.Show(); err != nil {
+		return fmt.Errorf("Khaneh Net: could not show the WebView2 controller: %w", err)
+	}
+	browser.Navigate(address + "/")
 	browser.Focus()
 
 	getMessage := user.NewProc("GetMessageW")

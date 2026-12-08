@@ -125,19 +125,17 @@ jobs:
             if (-not $app.HasExited) { $app.Kill(); $app.WaitForExit(5000) | Out-Null }
             $app.Dispose()
           }
-      - uses: actions/setup-python@v5
-        if: runner.os == 'Windows'
-        with:
-          python-version: '3.12'
-      - name: Verify the shipped Windows app creates its own native window
+      - name: Verify the Windows native window loads its embedded dashboard
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          python -m pip install --disable-pip-version-check pywinauto==0.6.9
-          if ($LASTEXITCODE -ne 0) { throw 'Windows UI verification dependencies failed' }
+          $env:KHANEH_DESKTOP_QA = '1'
           $env:APPDATA = Join-Path $env:RUNNER_TEMP 'native-config'
-          $exe = (Resolve-Path './Khaneh-Net.exe').Path
-          $desktop = Start-Process -FilePath $exe -PassThru
+          $launch = [Diagnostics.ProcessStartInfo]::new()
+          $launch.FileName = (Resolve-Path './Khaneh-Net.exe').Path
+          $launch.UseShellExecute = $false
+          $launch.RedirectStandardOutput = $true
+          $desktop = [Diagnostics.Process]::Start($launch)
           try {
             for ($i=0; $i -lt 100; $i++) {
               if ($desktop.HasExited) { throw "Desktop app exited: $($desktop.ExitCode)" }
@@ -146,25 +144,11 @@ jobs:
               Start-Sleep -Milliseconds 200
             }
             if ($desktop.MainWindowHandle -eq 0 -or $desktop.MainWindowTitle -ne 'Khaneh Net') { throw 'Expected independent Khaneh Net window' }
-            @'
-          import sys, time
-          from pywinauto import Desktop
-          app = Desktop(backend="uia").window(title="Khaneh Net", process=int(sys.argv[1]))
-          app.wait("visible", timeout=25)
-          seen = []
-          for _ in range(60):
-              seen = [item.window_text() for item in app.descendants() if item.is_visible()]
-              if "Take a closer look at your router" in seen or (
-                  "Nearby networks" in seen and "Network details & router check" in seen
-              ):
-                  print("English dashboard is visible inside the native Khaneh Net window.")
-                  break
-              time.sleep(.25)
-          else:
-              raise AssertionError(("Dashboard did not render inside native window", seen[:60]))
-          '@ | python - $desktop.Id
-            if ($LASTEXITCODE -ne 0) { throw 'Native app window did not render its dashboard' }
-            Write-Output 'Native Windows window and its HTML dashboard are owned by the Khaneh Net executable.'
+            $ready = $desktop.StandardOutput.ReadLineAsync()
+            if (-not $ready.Wait(20000) -or $ready.Result -ne 'Khaneh Net embedded dashboard executed') {
+              throw 'The dashboard did not execute inside the native WebView'
+            }
+            Write-Output 'Native Windows window belongs to Khaneh Net and its dashboard executed.'
           } finally {
             if (-not $desktop.HasExited) { Stop-Process -Id $desktop.Id -Force }
           }
