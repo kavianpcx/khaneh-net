@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish tested v0.2.0 preview
+        description: Publish tested v0.2.1 preview
         required: false
         default: false
         type: boolean
@@ -88,7 +88,7 @@ jobs:
             $bad = Invoke-WebRequest -Uri "$url/api/audit" -Method Post -Headers @{Origin=$url} -SkipHttpErrorCheck -TimeoutSec 10
             if ($bad.StatusCode -ne 403) { throw 'Unapproved request was not rejected' }
             $prefs = Invoke-RestMethod -Uri "$url/api/settings" -TimeoutSec 10
-            if ($prefs.language -ne 'fa' -or $prefs.version -ne '0.2.0' -or -not $prefs.token) { throw 'Default preferences failed' }
+            if ($prefs.language -ne 'fa' -or $prefs.version -ne '0.2.1' -or -not $prefs.token) { throw 'Default preferences failed' }
             $headers = @{Origin=$url; 'X-Khaneh-Token'=$prefs.token}
             $changed = Invoke-RestMethod -Uri "$url/api/settings/language?language=en" -Method Post -Headers $headers -TimeoutSec 10
             if ($changed.language -ne 'en') { throw 'Language change failed' }
@@ -114,6 +114,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path dist | Out-Null
           if ($IsWindows) {
+            Copy-Item '${{ matrix.exe }}' 'dist/khaneh-net-windows-amd64.exe'
             Compress-Archive -Path '${{ matrix.exe }}','README.md','LICENSE' -DestinationPath 'dist/khaneh-net-windows-amd64.zip'
           } else {
             tar -czf dist/khaneh-net-linux-amd64.tar.gz '${{ matrix.exe }}' README.md LICENSE
@@ -144,8 +145,8 @@ jobs:
         working-directory: dist
         run: |
           set -euo pipefail
-          sha256sum khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz > SHA256SUMS.txt
-          gh release create v0.2.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Khaneh Net v0.2.0 preview" \
-            --notes "Persian (RTL) and English (LTR) with saved language, plus an opt-in GitHub update check and SHA-256 verified download staging. Close and replace the old portable executable yourself; no unattended installation. v0.1.0 users need one manual upgrade. Launch and settings persistence tested natively on Windows and Linux; real Wi-Fi hardware was not tested. The Windows EXE is unsigned." \
-            khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz SHA256SUMS.txt
+          sha256sum khaneh-net-windows-amd64.exe khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz > SHA256SUMS.txt
+          gh release create v0.2.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Khaneh Net v0.2.1 preview" \
+            --notes "Direct Windows x64 EXE plus Windows ZIP and Linux x64 package. Select your connected Wi-Fi and see each service result as it arrives. Other networks are displayed but cannot be tested. Retains Persian/English settings and verified download staging. Native startup and settings persistence tested on Windows and Linux; live result handling tested with controlled fixtures. No physical Wi-Fi adapter tested. Windows EXE is unsigned." \
+            khaneh-net-windows-amd64.exe khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz SHA256SUMS.txt

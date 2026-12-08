@@ -33,10 +33,18 @@
  </section>
  <section class="panel" aria-labelledby="audit-title">
   <div class="panel-head"><div><div class="eyebrow" data-t="auditSection">۰۲ / عیب‌یابی</div><h2 id="audit-title" data-t="auditTitle">بررسی مودم متصل</h2></div></div>
+  <div id="selection" class="selected-network" hidden>
+   <div><small data-t="selectedNetwork">شبکهٔ انتخاب‌شده</small><bdi id="selected-ssid"></bdi></div>
+   <span id="selected-badge" class="pill"></span>
+  </div>
   <p class="muted" data-t="auditHelp">پنج اتصال کوتاه TCP، بدون ارسال رمز یا دادهٔ برنامه، فقط به دروازهٔ خصوصی همین اتصال.</p>
   <label class="consent"><input id="consent" type="checkbox"><span data-t="consent">این مودم متعلق به من است یا اجازهٔ بررسی‌اش را دارم.</span></label>
   <button id="audit" class="primary" type="button" disabled data-t="auditStart">شروع بررسی</button>
   <div class="note" id="audit-state" role="status">ابتدا منتظر شناسایی مودم بمان.</div>
+  <div id="audit-progress" class="audit-progress" hidden>
+   <div class="progress-label"><span data-t="progress">پیشرفت بررسی</span><strong id="progress-count" aria-live="polite"></strong></div>
+   <progress id="progress-bar" max="5" value="0" aria-labelledby="progress-count"></progress>
+  </div>
   <ul id="port-list" class="list" aria-label="وضعیت سرویس‌ها" data-ta="ports"></ul>
   <p id="ports-help" class="muted" hidden data-t="portsHelp">«باز» فقط یعنی اتصال برقرار شد، نه اینکه سرویس امن یا از اینترنت قابل دسترس است. زمان نمایش‌داده‌شده، تأخیر برقراری همان اتصال است.</p>
  </section>

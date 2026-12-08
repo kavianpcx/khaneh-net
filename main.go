@@ -143,7 +143,8 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			result.Notice += e.Error()
 		}
 		reply(w, 200, result)
-	case "/api/audit":
+	case "/api/audit", "/api/audit/live":
+		live := r.URL.Path == "/api/audit/live"
 		if r.Method != "POST" {
 			http.Error(w, "Method not allowed", 405)
 			return
@@ -184,19 +185,48 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		result := report{Gateway: t.ip.String(), Ports: []port{
 			{Number: 80, Name: "HTTP"}, {Number: 443, Name: "HTTPS"}, {Number: 22, Name: "SSH"}, {Number: 23, Name: "Telnet"}, {Number: 53, Name: "DNS (TCP)"},
 		}}
+		emit := func(event map[string]any) bool {
+			if !live {
+				return true
+			}
+			if ctx.Err() != nil && event["type"] != "error" {
+				return false
+			}
+			if json.NewEncoder(w).Encode(event) != nil {
+				return false
+			}
+			return http.NewResponseController(w).Flush() == nil
+		}
+		fail := func(status int, code, message string) {
+			if live {
+				emit(map[string]any{"type": "error", "code": code})
+				return
+			}
+			reply(w, status, map[string]string{"code": code, "error": message})
+		}
+		if live {
+			w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
+			if !emit(map[string]any{"type": "start", "gateway": result.Gateway, "total": len(result.Ports)}) {
+				return
+			}
+		}
 		for i := range result.Ports {
 			if i != 0 {
 				select {
 				case <-ctx.Done():
-					reply(w, 504, map[string]string{"code": "audit_timeout", "error": "مهلت بررسی تمام شد."})
+					fail(504, "audit_timeout", "مهلت بررسی تمام شد.")
 					return
 				case <-time.After(300 * time.Millisecond):
 				}
 				actual, e := s.route(ctx)
 				if e != nil || actual != t {
-					reply(w, 409, map[string]string{"code": "route_changed", "error": "اتصال شبکه عوض شد؛ بررسی متوقف شد."})
+					fail(409, "route_changed", "اتصال شبکه عوض شد؛ بررسی متوقف شد.")
 					return
 				}
+			}
+			if ctx.Err() != nil {
+				fail(504, "audit_timeout", "مهلت بررسی تمام شد.")
+				return
 			}
 			p := &result.Ports[i]
 			dur, e := s.dial(ctx, t, p.Number)
@@ -209,6 +239,17 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			default:
 				p.State = "unknown"
 			}
+			if ctx.Err() != nil {
+				fail(504, "audit_timeout", "مهلت بررسی تمام شد.")
+				return
+			}
+			if !emit(map[string]any{"type": "port", "port": *p}) {
+				return
+			}
+		}
+		if live {
+			emit(map[string]any{"type": "done"})
+			return
 		}
 		reply(w, 200, result)
 	default:

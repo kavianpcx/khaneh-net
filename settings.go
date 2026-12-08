@@ -10,7 +10,7 @@ import (
 	"sync"
 )
 
-const appVersion = "0.2.0"
+const appVersion = "0.2.1"
 
 type appPreferences struct {
 	Language string `json:"language"`

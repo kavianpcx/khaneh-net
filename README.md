@@ -4,20 +4,20 @@ A Persian, right-to-left desktop Wi-Fi dashboard for checking your **own** curre
 
 ## پیش‌نمایش / Screenshot
 
-![داشبورد فارسی خانه‌نت با اطلاعات نمونه](docs/dashboard.webp)
+![داشبورد فارسی خانه‌نت با اطلاعات نمونه](docs/live-fa.webp)
 
 تصویر از خود برنامه با داده‌های آزمایشی گرفته شده است؛ شبکه و نتیجهٔ واقعی نیستند.
 
 ## اجرا / Getting started
 
-- **Windows x64 (Windows 10/11):** Run `Khaneh-Net.exe`. The app uses Windows WLAN and built-in PowerShell networking commands. Windows may require **Settings → Privacy & security → Location → Let desktop apps access your location** for the Wi-Fi inventory. Some localized Windows installations may not report the security field or may supply network names in a different code page.
+- **Windows x64 (Windows 10/11):** Download the standalone `khaneh-net-windows-amd64.exe` from [Releases](https://github.com/kavianpcx/khaneh-net/releases) and run it. A ZIP containing `Khaneh-Net.exe` is also available. The app uses Windows WLAN and built-in PowerShell networking commands. Windows may require **Settings → Privacy & security → Location → Let desktop apps access your location** for the Wi-Fi inventory. Some localized Windows installations may not report the security field or may supply network names in a different code page.
 - **Linux x86_64:** Extract the binary, then run `chmod +x khaneh-net && ./khaneh-net`. The system needs `ip` (iproute2) and `nmcli` (NetworkManager); `xdg-open` is optional. No root privileges are required. Linux installations that manage Wi-Fi without NetworkManager are not supported.
 - If the browser does not open, copy the `http://127.0.0.1:…` link shown in the terminal. Use `--no-browser` to skip automatic browser launch. Close the program console or press Ctrl+C to stop the server. Closing only the browser tab does not stop it.
 
 ۱. از تنظیمات سیستم به وای‌فای خانه وصل شو.  
 ۲. برنامه را اجرا کن و دروازهٔ فعال را بررسی کن. شبکه‌های دیگر فقط برای مشاهده‌اند.  
-۳. مالکیت یا اجازهٔ بررسی را تأیید کن و «شروع بررسی» را بزن.  
-۴. نتیجه و پیشنهادهای بازبینی را ببین. تنظیمات مودم به‌صورت خودکار تغییر نمی‌کنند.
+۳. در فهرست، شبکهٔ متصل را انتخاب کن، مالکیت یا اجازهٔ بررسی را تأیید کن و «شروع بررسی» را بزن. برای بررسی شبکه‌ای دیگر، اول از تنظیمات سیستم به وای‌فای خودت وصل شو.  
+۴. نتیجهٔ هر سرویس به‌محض آماده‌شدن کنار فهرست ظاهر می‌شود. پیشنهادهای بازبینی را در همان پنل ببین. تنظیمات مودم به‌صورت خودکار تغییر نمی‌کنند.
 
 ## Scope and interpretation
 
@@ -34,7 +34,7 @@ A Persian, right-to-left desktop Wi-Fi dashboard for checking your **own** curre
 - در **تنظیمات / Settings** زبان فارسی یا English را انتخاب کن. انتخاب زبان روی همین دستگاه ذخیره می‌شود.
 - «بررسی به‌روزرسانی» فقط با کلیک شما نسخه‌های عمومی همین مخزن را در GitHub بررسی می‌کند. اگر نسخهٔ سازگار جدیدتری باشد، دکمهٔ دانلود ظاهر می‌شود. فایل با SHA-256 ثبت‌شده در GitHub بررسی و در پوشهٔ محلی آماده می‌شود. برنامهٔ فعلی را ببند و فایل جدید را جایگزین کن. برنامه خودش چیزی را اجرا یا جایگزین نمی‌کند.
 - Open **Settings** to choose Persian or English. The preference persists across launches. **Check for updates** contacts only the official GitHub repository when clicked. **Download update** verifies the release asset's SHA-256 and stages the verified executable. Open its folder, close Khaneh Net and replace the old executable yourself. The old executable is never overwritten automatically.
-- If you're using v0.1.0, download v0.2.0 from [Releases](https://github.com/kavianpcx/khaneh-net/releases) once; v0.1.0 did not have an update checker.
+- If you're using v0.1.0, download a newer version from [Releases](https://github.com/kavianpcx/khaneh-net/releases) once; v0.1.0 did not have an update checker.
 
 ## Development
 

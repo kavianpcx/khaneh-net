@@ -6,7 +6,12 @@ const text = {
  intro:['سیگنال وای‌فای را ببین، سرویس‌های معمول مودم را بررسی کن و بدان چه تنظیماتی ارزش بازبینی دارند.','See Wi-Fi signal strength, check common services on your router, and find settings worth reviewing.'],
  gateway:['دروازهٔ فعال','Active gateway'], visible:['شبکه‌های قابل رؤیت','Visible networks'], scope:['دامنهٔ بررسی','Audit scope'], scopeVal:['فقط مودم متصل','Connected router only'],
  wifiSection:['۰۱ / وای‌فای','01 / WI-FI'], wifiTitle:['شبکه‌های اطراف','Nearby networks'], refresh:['تازه‌سازی','Refresh'],
- wifiHelp:['برای تغییر شبکه، از تنظیمات وای‌فای سیستم استفاده کن؛ شبکه‌های اطراف فقط نمایش داده می‌شوند.','To switch networks, use your device’s Wi-Fi settings. Nearby networks are listed for reference only.'],
+ wifiHelp:['شبکه‌ای را انتخاب کن تا وضع آن را ببینی. برای تغییر اتصال، از تنظیمات وای‌فای دستگاه استفاده کن.','Select a network to see its status. To switch the connection, use your device’s Wi-Fi settings.'],
+ selectedNetwork:['شبکهٔ انتخاب‌شده','Selected network'], currentNetwork:['اتصال فعلی','Current connection'],
+ notConnected:['متصل نیست','Not connected'], gatewayUnnamed:['وای‌فای متصل (نام نامشخص)','Connected Wi-Fi (name unavailable)'],
+ chooseActive:['برای بررسی این شبکه، اول در تنظیمات وای‌فای دستگاه به آن وصل شو و بعد فهرست را تازه کن.','To check this network, connect to it in your device’s Wi-Fi settings, then refresh the list.'],
+ progress:['پیشرفت بررسی','Audit progress'], progressCount:['{done} از {total} سرویس بررسی شد','{done} of {total} services checked'],
+ audit_interrupted:['بررسی کامل نشد. فقط نتیجه‌های دریافت‌شده نمایش داده می‌شوند.','The audit did not finish. Only results already received are shown.'],
  auditSection:['۰۲ / عیب‌یابی','02 / DIAGNOSTICS'], auditTitle:['بررسی مودم متصل','Check the connected router'],
  auditHelp:['پنج اتصال کوتاه TCP، بدون ارسال رمز یا دادهٔ برنامه، فقط به دروازهٔ خصوصی همین اتصال.','Five brief TCP connections to the current private Wi-Fi gateway. No login or application data is sent.'],
  consent:['این مودم متعلق به من است یا اجازهٔ بررسی‌اش را دارم.','I own this router or have permission to check it.'],
@@ -66,9 +71,9 @@ const text = {
  update_install_failed:['آماده‌سازی انجام نشد. فضای آزاد و دسترسی نوشتن را بررسی کن.','Could not prepare the update. Check your free disk space and write permissions.']
 };
 const aliases = { update_offline:'update_network', update_no_candidate:'update_not_available', update_invalid_asset:'update_invalid', update_stage_failed:'update_install_failed', update_unsupported:'update_unavailable', cooldown:'audit_busy', timeout:'audit_timeout', no_gateway:'no_route', wifi_error:'wifi_unavailable', stale_route:'stale_scope', language_invalid:'invalid_language', save_failed:'settings_save_failed', update_disabled:'update_unavailable', update_check_failed:'update_network', update_download_failed:'update_network', invalid_update:'update_invalid', install_failed:'update_install_failed', update_failed:'update_install_failed' };
-const get = id => document.getElementById(id);
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(e => [e.id,e]));
 let lang='fa', settings=null, status=null, report=null, busy=false, settingsBusy=true, updating=false, updateFound=false, staged=null, openingFolder=false;
+let activeIndex=-1, selectedIndex=-1;
 const notices={};
 function t(key, vars={}){return (text[key]?.[lang==='fa'?0:1] ?? '').replace(/\{(\w+)\}/g,(_,n)=>String(vars[n]??''));}
 const fmt = n => new Intl.NumberFormat(lang==='fa'?'fa-IR':'en-US').format(n);
@@ -91,10 +96,12 @@ function errorKey(error,fallback='action_failed'){
   const code=aliases[error?.code]||error?.code;
   return Object.hasOwn(text,code)?code:fallback;
 }
+function eligible(){return Boolean(status?.scope)&&(activeIndex>=0?selectedIndex===activeIndex:selectedIndex<0);}
 function controls(){
   ui.refresh.disabled=busy;
-  ui.consent.disabled=!status?.scope||busy;
-  ui.audit.disabled=!status?.scope||!ui.consent.checked||busy;
+  ui.consent.disabled=!eligible()||busy;
+  ui.audit.disabled=!eligible()||!ui.consent.checked||busy;
+  for(const button of ui['wifi-list'].querySelectorAll('button'))button.disabled=busy;
   ui['settings-language'].disabled=settingsBusy||!settings;
   ui['settings-save'].disabled=settingsBusy||!settings||ui['settings-language'].value===lang;
   ui['update-check'].disabled=settingsBusy||updating||!settings||Boolean(staged);
@@ -103,29 +110,82 @@ function controls(){
   ui['update-confirm'].hidden=!updateFound||Boolean(staged);
   ui['update-install'].disabled=updating||!updateFound||Boolean(staged);
 }
+function renderSelection(){
+  const network=status?.networks[selectedIndex];
+  const fallback=status?.scope&&activeIndex<0&&selectedIndex<0;
+  ui.selection.hidden=!network&&!fallback;
+  ui['selected-ssid'].textContent=network?.ssid||(fallback?t('gatewayUnnamed'):'');
+  const current=(selectedIndex>=0&&selectedIndex===activeIndex)||fallback;
+  ui['selected-badge'].textContent=t(current?'currentNetwork':'notConnected');
+  ui['selected-badge'].classList.toggle('open',Boolean(current));
+}
+function chooseNetwork(index){
+  if(busy||!status||selectedIndex===index)return;
+  selectedIndex=index;
+  ui.consent.checked=false;
+  report=null;
+  renderReport();
+  renderSelection();
+  for(const button of ui['wifi-list'].querySelectorAll('button')){
+    button.setAttribute('aria-pressed',String(Number(button.dataset.index)===selectedIndex));
+  }
+  if(eligible())note('audit-state','auditReady');
+  else if(index>=0&&index!==activeIndex)note('audit-state','chooseActive',true);
+  else note('audit-state','auditNoGateway',true);
+  controls();
+}
 function renderWifi(){
-  ui.gateway.textContent=status ? status.gateway||'—' : '…';
-  ui.count.textContent=status ? fmt(status.networks.length) : '…';
+  ui.gateway.textContent=status?status.gateway||'—':'…';
+  ui.count.textContent=status?fmt(status.networks.length):'…';
   ui['wifi-list'].replaceChildren();
-  for(const n of status?.networks??[]){
-    const row=el('li',''), label=el('div','','netname');
-    const name=el('bdi',n.ssid,n.active?'active':'');
+  for(const [index,n] of (status?.networks??[]).entries()){
+    const current=index===activeIndex;
+    const row=el('li','','network-row'), label=el('span','','netname');
+    const button=el('button','','network-choice');
+    button.type='button';
+    button.dataset.index=index;
+    button.setAttribute('aria-pressed',String(index===selectedIndex));
+    button.setAttribute('aria-controls','selection');
+    button.addEventListener('click',()=>chooseNetwork(index));
+    const name=el('bdi',n.ssid,current?'active':'');
     const security=String(n.security||'').toUpperCase()==='OPEN'?t('securityOpen'):(n.security||t('securityUnknown'));
-    label.append(name,el('small',(n.active?t('connected')+' · ':'')+security));
-    row.append(label,el('span',n.signal===-1?t('signalUnknown'):t('percent',{value:fmt(n.signal)}),'pill'));
+    label.append(name,el('small',(current?t('connected')+' · ':'')+security));
+    button.append(label,el('span',n.signal===-1?t('signalUnknown'):t('percent',{value:fmt(n.signal)}),'pill'),el('span','›','row-arrow'));
+    row.append(button);
     ui['wifi-list'].append(row);
   }
+  if(status?.scope&&activeIndex<0){
+    const row=el('li','','network-row'),button=el('button',t('gatewayUnnamed'),'network-choice');
+    button.type='button';
+    button.dataset.index=-1;
+    button.setAttribute('aria-pressed',String(selectedIndex<0));
+    button.addEventListener('click',()=>chooseNetwork(-1));
+    row.append(button);
+    ui['wifi-list'].prepend(row);
+  }
+  renderSelection();
+}
+function renderProgress(){
+  const total=report?.total??0, done=report?.ports.length??0;
+  ui['audit-progress'].hidden=!total;
+  if(total){
+    ui['progress-count'].textContent=t('progressCount',{done:fmt(done),total:fmt(total)});
+    ui['progress-bar'].max=total;
+    ui['progress-bar'].value=done;
+  }
+}
+function appendPort(p){
+  const row=el('li',''),title=el('bdi',p.name+' · '+p.number);
+  const msg=p.state==='open'?t('portOpen',{ms:p.ms===0?t('underOne'):fmt(p.ms)}):t(p.state==='refused'?'refused':'noResponse');
+  row.append(title,el('span',msg,'pill'+(p.state==='open'?(p.number===23?' warn':' open'):'')));
+  ui['port-list'].append(row);
+  ui['ports-help'].hidden=false;
 }
 function renderReport(){
   ui['port-list'].replaceChildren();
-  ui['ports-help'].hidden=!report;
-  for(const p of report?.ports??[]){
-    const row=el('li','');
-    const title=el('bdi',p.name+' · '+p.number);
-    const msg=p.state==='open'?t('portOpen',{ms:p.ms===0?t('underOne'):fmt(p.ms)}):t(p.state==='refused'?'refused':'noResponse');
-    row.append(title,el('span',msg,'pill'+(p.state==='open'?(p.number===23?' warn':' open'):'')));
-    ui['port-list'].append(row);
-  }
+  ui['ports-help'].hidden=true;
+  for(const p of report?.ports??[])appendPort(p);
+  renderProgress();
 }
 function localize(){
   document.documentElement.lang=lang;
@@ -179,6 +239,7 @@ async function refresh(){
   if(busy)return;
   busy=true;
   status=report=null;
+  activeIndex=selectedIndex=-1;
   ui.consent.checked=false;
   renderWifi();
   renderReport();
@@ -187,6 +248,8 @@ async function refresh(){
   controls();
   try{
     status=await request('/api/status');
+    activeIndex=status.networks.findIndex(n=>n.active);
+    selectedIndex=activeIndex;
     renderWifi();
     const code=status.notice_code;
     const notice=code?errorKey({code},'wifi_unavailable'):(status.notice?(!status.gateway?'wifi_and_no_route':'wifi_unavailable'):(status.networks.length?'':'wifiEmpty'));
@@ -198,19 +261,66 @@ async function refresh(){
   }finally{busy=false;controls();}
 }
 async function audit(){
-  if(busy||!status?.scope||!ui.consent.checked)return;
+  if(busy||!eligible()||!ui.consent.checked)return;
   busy=true;
   report=null;
   renderReport();
   controls();
   note('audit-state','auditRunning');
+  let stream=null,done=false;
   try{
-    report=await post('/api/audit',status.token,{'X-Khaneh-Scope':status.scope});
-    renderReport();
+    let response;
+    try{
+      response=await fetch('/api/audit/live',{method:'POST',headers:{'X-Khaneh-Token':status.token,'X-Khaneh-Scope':status.scope},cache:'no-store',credentials:'omit',redirect:'error'});
+    }catch{throw {code:'request_failed'};}
+    const kind=response.headers.get('content-type')||'';
+    if(!response.ok){
+      if(kind.startsWith('application/json'))throw await response.json();
+      throw {code:response.status===403?'forbidden':'request_failed'};
+    }
+    if(!kind.startsWith('application/x-ndjson')||!response.body)throw {code:'request_failed'};
+    stream=response.body.getReader();
+    const decoder=new TextDecoder();
+    let pending='';
+    const accept=line=>{
+      const event=JSON.parse(line);
+      if(event.type==='error')throw {code:event.code};
+      if(event.type==='start'&&!report&&event.gateway===status.gateway&&Number.isInteger(event.total)&&event.total>0&&event.total<=5){
+        report={gateway:event.gateway,total:event.total,ports:[]};
+        renderProgress();
+      }else if(event.type==='port'&&event.port&&report&&!done&&report.ports.length<report.total){
+        report.ports.push(event.port);
+        appendPort(event.port);
+        renderProgress();
+      }else if(event.type==='done'&&report&&report.ports.length===report.total){
+        done=true;
+      }else throw {code:'audit_interrupted'};
+    };
+    for(;;){
+      const packet=await stream.read();
+      pending+=decoder.decode(packet.value,{stream:!packet.done});
+      if(pending.length>16384)throw {code:'audit_interrupted'};
+      let newline;
+      while((newline=pending.indexOf('\n'))>=0){
+        const line=pending.slice(0,newline).trim();
+        pending=pending.slice(newline+1);
+        if(line)accept(line);
+      }
+      if(packet.done){
+        if(pending.trim())accept(pending.trim());
+        break;
+      }
+    }
+    if(!done)throw {code:'audit_interrupted'};
     const telnet=report.ports.some(p=>p.number===23&&p.state==='open');
     note('audit-state',telnet?'telnet':'auditResult',telnet);
-  }catch(e){note('audit-state',errorKey(e),true);}
-  finally{busy=false;ui.consent.checked=false;controls();}
+  }catch(e){note('audit-state',errorKey(e,report?'audit_interrupted':'action_failed'),true);}
+  finally{
+    if(stream&&!done)await stream.cancel().catch(()=>{});
+    busy=false;
+    ui.consent.checked=false;
+    controls();
+  }
 }
 async function checkUpdate(){
   if(updating||!settings||Boolean(staged))return;
