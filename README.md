@@ -2,6 +2,12 @@
 
 A Persian, right-to-left desktop Wi-Fi dashboard for checking your **own** currently connected home router. It reads the operating system's Wi-Fi inventory and, after explicit confirmation, checks a few common TCP services on the current private Wi-Fi gateway. The interface opens in your browser and is served only to your own device on an ephemeral IPv4 loopback port.
 
+## پیش‌نمایش / Screenshot
+
+![داشبورد فارسی خانه‌نت با اطلاعات نمونه](docs/dashboard.webp)
+
+تصویر از خود برنامه با داده‌های آزمایشی گرفته شده است؛ شبکه و نتیجهٔ واقعی نیستند.
+
 ## اجرا / Getting started
 
 - **Windows x64 (Windows 10/11):** Run `Khaneh-Net.exe`. The app uses Windows WLAN and built-in PowerShell networking commands. Windows may require **Settings → Privacy & security → Location → Let desktop apps access your location** for the Wi-Fi inventory. Some localized Windows installations may not report the security field or may supply network names in a different code page.
@@ -23,13 +29,17 @@ A Persian, right-to-left desktop Wi-Fi dashboard for checking your **own** curre
 
 ## Development
 
-Requires Go 1.24 or newer. This project has no third-party Go dependencies.
+Requires Go 1.24 or newer for development. This project has no third-party Go dependencies. To reproduce the release executables, check out the matching release tag and use **Go 1.27.5**, with CGO disabled and `GOAMD64=v1`. The commands below use a POSIX shell and can build both targets locally. Archive timestamps may differ; compare the executable bytes or verify the downloaded archives with the release checksum file.
 
 ```sh
 go test ./...
 go vet ./...
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o khaneh-net .
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -o Khaneh-Net.exe .
+CGO_ENABLED=0 GOAMD64=v1 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -o khaneh-net .
+CGO_ENABLED=0 GOAMD64=v1 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -o Khaneh-Net.exe .
 ```
 
 Tests use synthetic OS output, mocked home routers and one real local TCP listener. No external/router probes are run by the test suite. See the release notes for the platforms and hardware actually exercised for any build.
+
+## License
+
+[MIT](LICENSE).

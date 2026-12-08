@@ -36,6 +36,7 @@ jobs:
     env:
       GOTOOLCHAIN: local
       CGO_ENABLED: '0'
+      GOAMD64: 'v1'
       GOPROXY: 'off'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -88,9 +89,9 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path dist | Out-Null
           if ($IsWindows) {
-            Compress-Archive -Path '${{ matrix.exe }}','README.md' -DestinationPath 'dist/khaneh-net-windows-amd64.zip'
+            Compress-Archive -Path '${{ matrix.exe }}','README.md','LICENSE' -DestinationPath 'dist/khaneh-net-windows-amd64.zip'
           } else {
-            tar -czf dist/khaneh-net-linux-amd64.tar.gz '${{ matrix.exe }}' README.md
+            tar -czf dist/khaneh-net-linux-amd64.tar.gz '${{ matrix.exe }}' README.md LICENSE
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
