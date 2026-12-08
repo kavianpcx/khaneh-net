@@ -3,6 +3,7 @@ name: Test and package Home Wi-Fi Diagnostics
 on:
   push:
     branches: [main]
+    paths: ['**.go', 'go.mod', 'web/**']
   workflow_dispatch:
     inputs:
       publish:
@@ -64,8 +65,9 @@ jobs:
             $url = $null
             for ($n=0; $n -lt 50; $n++) {
               if ($app.HasExited) { throw "App exited: $(Get-Content $stderr -Raw)" }
-              if (Test-Path $stdout) {
-                $m = [regex]::Match([string](Get-Content $stdout -Raw), 'http://127[.]0[.]0[.]1:[0-9]+')
+              if ((Test-Path $stdout) -and (Get-Item $stdout).Length -gt 0) {
+                $log = [IO.File]::ReadAllText($stdout)
+                $m = [regex]::Match($log, 'http://127[.]0[.]0[.]1:[0-9]+')
                 if ($m.Success) { $url = $m.Value; break }
               }
               Start-Sleep -Milliseconds 100
