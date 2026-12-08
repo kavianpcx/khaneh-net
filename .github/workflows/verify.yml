@@ -3,11 +3,11 @@ name: Test and package Home Wi-Fi Diagnostics
 on:
   push:
     branches: [main]
-    paths: ['**.go', 'go.mod', 'web/**', '*.syso']
+    paths: ['**.go', 'go.mod', 'go.sum', 'web/**', '*.syso']
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish tested v0.2.2 preview
+        description: Publish tested v0.2.3 preview
         required: false
         default: false
         type: boolean
@@ -37,7 +37,8 @@ jobs:
       GOTOOLCHAIN: local
       CGO_ENABLED: '0'
       GOAMD64: 'v1'
-      GOPROXY: 'off'
+      GOPROXY: 'https://proxy.golang.org'
+      GOSUMDB: 'sum.golang.org'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -46,14 +47,29 @@ jobs:
         with:
           go-version: '1.27.5'
           cache: false
-      - name: Test and build
+      - name: Install Linux desktop dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev xvfb xauth xdotool
+      - name: Test and build native desktop
         shell: pwsh
         run: |
-          go test -count=1 ./...
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          go vet ./...
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          go build -trimpath -buildvcs=false -o '${{ matrix.exe }}' .
+          $bin = '${{ matrix.exe }}'
+          if ($IsWindows) {
+            go test -count=1 ./...
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go vet ./...
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go build -trimpath -buildvcs=false -ldflags '-H windowsgui' -o $bin .
+          } else {
+            $env:CGO_ENABLED = '1'
+            go test -tags native -count=1 ./...
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go vet -tags native ./...
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go build -tags native -trimpath -buildvcs=false -o $bin .
+          }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Smoke-test the packaged binary on its native OS
         shell: pwsh
@@ -88,7 +104,7 @@ jobs:
             $bad = Invoke-WebRequest -Uri "$url/api/audit" -Method Post -Headers @{Origin=$url} -SkipHttpErrorCheck -TimeoutSec 10
             if ($bad.StatusCode -ne 403) { throw 'Unapproved request was not rejected' }
             $prefs = Invoke-RestMethod -Uri "$url/api/settings" -TimeoutSec 10
-            if ($prefs.language -ne 'en' -or $prefs.version -ne '0.2.2' -or -not $prefs.token) { throw 'Default preferences failed' }
+            if ($prefs.language -ne 'en' -or $prefs.version -ne '0.2.3' -or -not $prefs.token) { throw 'Default preferences failed' }
             $headers = @{Origin=$url; 'X-Khaneh-Token'=$prefs.token}
             $changed = Invoke-RestMethod -Uri "$url/api/settings/language?language=fa" -Method Post -Headers $headers -TimeoutSec 10
             if ($changed.language -ne 'fa') { throw 'Language change failed' }
@@ -109,6 +125,68 @@ jobs:
             if (-not $app.HasExited) { $app.Kill(); $app.WaitForExit(5000) | Out-Null }
             $app.Dispose()
           }
+      - uses: actions/setup-python@v5
+        if: runner.os == 'Windows'
+        with:
+          python-version: '3.12'
+      - name: Verify the shipped Windows app creates its own native window
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pywinauto==0.6.9
+          if ($LASTEXITCODE -ne 0) { throw 'Windows UI verification dependencies failed' }
+          $env:APPDATA = Join-Path $env:RUNNER_TEMP 'native-config'
+          $exe = (Resolve-Path './Khaneh-Net.exe').Path
+          $desktop = Start-Process -FilePath $exe -PassThru
+          try {
+            for ($i=0; $i -lt 100; $i++) {
+              if ($desktop.HasExited) { throw "Desktop app exited: $($desktop.ExitCode)" }
+              $desktop.Refresh()
+              if ($desktop.MainWindowHandle -ne 0 -and $desktop.MainWindowTitle -eq 'Khaneh Net') { break }
+              Start-Sleep -Milliseconds 200
+            }
+            if ($desktop.MainWindowHandle -eq 0 -or $desktop.MainWindowTitle -ne 'Khaneh Net') { throw 'Expected independent Khaneh Net window' }
+            @'
+          import sys, time
+          from pywinauto import Desktop
+          app = Desktop(backend="uia").window(title="Khaneh Net", process=int(sys.argv[1]))
+          app.wait("visible", timeout=25)
+          seen = []
+          for _ in range(60):
+              seen = [item.window_text() for item in app.descendants() if item.is_visible()]
+              if "Take a closer look at your router" in seen or (
+                  "Nearby networks" in seen and "Network details & router check" in seen
+              ):
+                  print("English dashboard is visible inside the native Khaneh Net window.")
+                  break
+              time.sleep(.25)
+          else:
+              raise AssertionError(("Dashboard did not render inside native window", seen[:60]))
+          '@ | python - $desktop.Id
+            if ($LASTEXITCODE -ne 0) { throw 'Native app window did not render its dashboard' }
+            Write-Output 'Native Windows window and its HTML dashboard are owned by the Khaneh Net executable.'
+          } finally {
+            if (-not $desktop.HasExited) { Stop-Process -Id $desktop.Id -Force }
+          }
+      - name: Verify the shipped Linux app creates its own native window
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a bash -euo pipefail -c '
+            export XDG_CONFIG_HOME="$(mktemp -d)"
+            ./khaneh-net > desktop-smoke.log 2>&1 &
+            app=$!
+            trap "kill $app 2>/dev/null || true; rm -rf "$XDG_CONFIG_HOME"" EXIT
+            for ((i=0;i<100;i++)); do
+              if ! kill -0 "$app" 2>/dev/null; then cat desktop-smoke.log; exit 1; fi
+              if xdotool search --onlyvisible --name "^Khaneh Net$" >/dev/null 2>&1; then
+                echo "Native Linux window verified"
+                exit 0
+              fi
+              sleep 0.2
+            done
+            cat desktop-smoke.log
+            exit 1
+          '
       - name: Archive the exact tested executable
         shell: pwsh
         run: |
@@ -150,7 +228,7 @@ jobs:
         run: |
           set -euo pipefail
           sha256sum khaneh-net-windows-amd64.exe khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz > SHA256SUMS.txt
-          gh release create v0.2.2 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "Khaneh Net v0.2.2 preview" \
-            --notes "English is the default for fresh profiles; saved languages are kept. LinkSunder-inspired desktop dashboard with a new Windows icon and bundled Persian Vazirmatn typography. Select any visible network to see OS-reported signal, security, channel, band and frequency when available, without connecting. Live TCP checks require the currently connected private gateway. Tests cover no-target passive behavior and both language directions. Windows EXE is unsigned." \
+          gh release create v0.2.3 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Khaneh Net v0.2.3 preview" \
+            --notes "Khaneh Net now opens in its own application window, using WebView2 on Windows and GTK/WebKit on Linux. No browser tab opens by default. Nearby Wi-Fi analysis uses existing device-reported radio details only; ports still require a connected router. Includes the standalone Windows EXE and Linux package." \
             khaneh-net-windows-amd64.exe khaneh-net-windows-amd64.zip khaneh-net-linux-amd64.tar.gz SHA256SUMS.txt

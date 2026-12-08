@@ -1,6 +1,6 @@
 # خانه‌نت · Khaneh Net
 
-A bilingual desktop-style Wi-Fi dashboard for viewing nearby Wi-Fi and checking your **own** currently connected home router. English is the default for new profiles; Settings can switch to right-to-left Persian and preserves your choice. It reads the operating system's Wi-Fi inventory and, after explicit confirmation, checks a few common TCP services on the current private Wi-Fi gateway. The interface opens in your browser and is served only to your own device on an ephemeral IPv4 loopback port.
+A bilingual desktop-style Wi-Fi dashboard for viewing nearby Wi-Fi and checking your **own** currently connected home router. English is the default for new profiles; Settings can switch to right-to-left Persian and preserves your choice. It reads the operating system's Wi-Fi inventory and, after explicit confirmation, checks a few common TCP services on the current private Wi-Fi gateway. The interface opens in an independent desktop window. It uses a private loopback address only, with an embedded web renderer; it does not open a tab in your everyday browser.
 
 ## پیش‌نمایش / Screenshot
 
@@ -10,9 +10,9 @@ A bilingual desktop-style Wi-Fi dashboard for viewing nearby Wi-Fi and checking 
 
 ## اجرا / Getting started
 
-- **Windows x64 (Windows 10/11):** Download the standalone `khaneh-net-windows-amd64.exe` from [Releases](https://github.com/kavianpcx/khaneh-net/releases) and run it. A ZIP containing `Khaneh-Net.exe` is also available. The app uses Windows WLAN and built-in PowerShell networking commands. Windows may require **Settings → Privacy & security → Location → Let desktop apps access your location** for the Wi-Fi inventory. Some localized Windows installations may not report the security field or may supply network names in a different code page.
-- **Linux x86_64:** Extract the binary, then run `chmod +x khaneh-net && ./khaneh-net`. The system needs `ip` (iproute2) and `nmcli` (NetworkManager); `xdg-open` is optional. No root privileges are required. Linux installations that manage Wi-Fi without NetworkManager are not supported.
-- If the browser does not open, copy the `http://127.0.0.1:…` link shown in the terminal. Use `--no-browser` to skip automatic browser launch. Close the program console or press Ctrl+C to stop the server. Closing only the browser tab does not stop it.
+- **Windows x64 (Windows 10/11):** Download the standalone `khaneh-net-windows-amd64.exe` from [Releases](https://github.com/kavianpcx/khaneh-net/releases) and run it. A ZIP containing `Khaneh-Net.exe` is also available. The app uses the Microsoft WebView2 Runtime, Windows WLAN and built-in PowerShell networking commands. If WebView2 is missing, install the Microsoft runtime first. Windows may require **Settings → Privacy & security → Location → Let desktop apps access your location** for the Wi-Fi inventory. Some localized Windows installations may not report the security field or may supply network names in a different code page.
+- **Linux x86_64:** Extract the binary, then run `chmod +x khaneh-net && ./khaneh-net`. The system needs GTK3 and WebKitGTK 4.1 to show the desktop window, plus `ip` (iproute2) and `nmcli` (NetworkManager) for Wi-Fi data; `xdg-open` is optional for opening a staged update folder. No root privileges are required. Linux installations that manage Wi-Fi without NetworkManager are not supported.
+- Close the app window to stop the app. For automated QA, `--no-browser` starts the same interface on an ephemeral loopback port without creating a desktop window.
 
 ۱. از تنظیمات سیستم به وای‌فای خانه وصل شو.  
 ۲. برنامه را اجرا کن و دروازهٔ فعال را بررسی کن. شبکه‌های دیگر فقط برای مشاهده‌اند.  
@@ -21,7 +21,7 @@ A bilingual desktop-style Wi-Fi dashboard for viewing nearby Wi-Fi and checking 
 
 ## Nearby Wi-Fi without connecting
 
-Select a visible network to see its reported signal, security mode, channel, band and frequency, and a distinct access-point count where the OS supplies enough information. Windows uses ordinary WLAN inventory and may require Location access; Linux uses the cached NetworkManager list. Missing or ambiguous radio data is shown as unavailable. The dashboard adds plain-language tips about weak signal and open/older security. No raw access-point identifiers are shown or saved. It does not associate with, send tests to, or check ports on an unconnected network. Nearby Wi-Fi radio details are not evidence of IP reachability or security vulnerabilities.
+Select a visible network to see its reported signal, security mode, channel, band and frequency, and a distinct access-point count where the OS supplies enough information. Choose **Analyze Wi-Fi signal** for a local summary, including how many other reported network names share the same primary channel and band. It is not a detection of traffic or a vulnerability. Windows uses ordinary WLAN inventory and may require Location access; Linux uses the cached NetworkManager list. Missing or ambiguous radio data is shown as unavailable. The dashboard adds plain-language tips about weak signal and open/older security. No raw access-point identifiers are shown or saved. It does not associate with, send tests to, or check ports on an unconnected network. Nearby Wi-Fi radio details are not evidence of IP reachability or security vulnerabilities.
 
 ## Scope and interpretation
 
@@ -42,13 +42,13 @@ Select a visible network to see its reported signal, security mode, channel, ban
 
 ## Development
 
-Requires Go 1.24 or newer for development. This project has no third-party Go dependencies. To reproduce the release executables, check out the matching release tag and use **Go 1.27.5**, with CGO disabled and `GOAMD64=v1`. The commands below use a POSIX shell and can build both targets locally. For byte comparisons use the same OS as the release build: cross-compiled Windows binaries can differ from native ones, and archive timestamps can vary. Verify the downloaded archives with the release checksum file.
+Requires Go 1.24 or newer for development. Windows uses a pinned WebView2 integration; Linux uses GTK3/WebKitGTK 4.1 development libraries and cgo for its desktop build. To reproduce the release executables, check out the matching release tag and use **Go 1.27.5**, with `GOAMD64=v1`. Use CGO on for the Linux desktop build and off for Windows. The commands below use a POSIX shell and can build both targets locally. For byte comparisons use the same OS as the release build: cross-compiled Windows binaries can differ from native ones, and archive timestamps can vary. Verify the downloaded archives with the release checksum file.
 
 ```sh
 go test ./...
 go vet ./...
-CGO_ENABLED=0 GOAMD64=v1 GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -o khaneh-net .
-CGO_ENABLED=0 GOAMD64=v1 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -o Khaneh-Net.exe .
+CGO_ENABLED=1 GOAMD64=v1 GOOS=linux GOARCH=amd64 go build -tags native -trimpath -buildvcs=false -o khaneh-net .
+CGO_ENABLED=0 GOAMD64=v1 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags "-H windowsgui" -o Khaneh-Net.exe .
 ```
 
 Tests use synthetic OS output, mocked home routers and one real local TCP listener. No external/router probes are run by the test suite. See the release notes for the platforms and hardware actually exercised for any build.

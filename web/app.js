@@ -1,13 +1,22 @@
 'use strict';
 const text = {
  fontLicense:['مجوز فونت','Font license'],
+ fontLicenseLoading:['در حال خواندن مجوز…','Reading license…'],
+ fontLicenseError:['نمایش مجوز فونت ممکن نشد.','Could not display the font license.'],
  workspace:['محیط شبکه','Network workspace'], navigation:['ناوبری محیط شبکه','Workspace navigation'], overview:['نمای کلی','Overview'],
  localOnly:['حریم خصوصی از ابتدا','Private by default.'], localDetail:['بدون حساب کاربری یا ارسال تاریخچهٔ شبکه.','No account. No network history uploaded.'],
  heroKicker:['شبکه‌های وای‌فای','Wi-Fi inventory'], heroTitle:['شبکه‌های اطرافت را بشناس.','Know what’s around you.'],
  heroHelp:['جزئیات وای‌فای را بدون اتصال ببین. بررسی پورت فقط برای مودم خودت و در اتصال فعلی انجام می‌شود.','Read Wi-Fi details without joining a network. Run port checks only on your own connected router.'],
  exploreNetworks:['مشاهدهٔ وای‌فای اطراف','Explore nearby Wi-Fi'], localSurvey:['پایش محلی','Local survey'],
  auditOnly:['بررسی پورت · فقط مودم متصل','Port check · connected router only'],
- assessment:['ارزیابی فقط خواندنی','Read-only assessment'], deviceReported:['گزارش دستگاه','Reported by your device'],
+ analysisTitle:['تحلیل سیگنال وای‌فای','Wi-Fi signal analysis'],
+ analysisHelp:['فقط از آخرین فهرست وای‌فای دستگاه استفاده می‌کند. به شبکه وصل نمی‌شود و ترافیک آزمایشی نمی‌فرستد.','Uses the latest Wi-Fi list from your device. Does not connect or send any test traffic.'],
+ analyzeWifi:['تحلیل سیگنال وای‌فای','Analyze Wi-Fi signal'],
+ channelResult:['کانال {channel} در باند {band}: میان شبکه‌های قابل‌مشاهده، {count} نام دیگر با همین کانال و باند گزارش شده است.','Channel {channel} on {band}: {count} other network names in this list report the same channel and band.'],
+ channelOne:['کانال {channel} در باند {band}: یک نام دیگر با همین کانال و باند گزارش شده است.','Channel {channel} on {band}: one other network name in this list reports the same channel and band.'],
+ channelUnknown:['دستگاه باند یا کانال این شبکه را گزارش نکرد؛ مقایسهٔ کانال ممکن نیست.','Your device did not report both the band and channel for this network. Channel comparison is unavailable.'],
+ analysisLimits:['این نتیجه ارزیابی آسیب‌پذیری یا اندازه‌گیری شلوغی کانال نیست.','This is not a vulnerability assessment or a measurement of congestion.'],
+ assessment:['نتیجهٔ فقط خواندنی','Read-only result'], deviceReported:['گزارش دستگاه','Reported by your device'],
  signal:['سیگنال','Signal'], security:['رمزنگاری','Security'], channel:['کانال','Channel'], band:['باند','Band'],
  frequency:['فرکانس','Frequency'], accessPoints:['نقاط دسترسی دیده‌شده','Access points seen'],
  mhz:['{value} مگاهرتز','{value} MHz'],
@@ -29,13 +38,13 @@ const text = {
  wifiHelp:['هر شبکه را انتخاب کن تا اطلاعات گزارش‌شده توسط دستگاه را ببینی. انتخاب به شبکه متصل نمی‌شود.','Select any network to read details reported by your device. Selecting does not connect to it.'],
  selectedNetwork:['شبکهٔ انتخاب‌شده','Selected network'], currentNetwork:['اتصال فعلی','Current connection'],
  notConnected:['متصل نیست','Not connected'], gatewayUnnamed:['وای‌فای متصل (نام نامشخص)','Connected Wi-Fi (name unavailable)'],
- chooseActive:['برای بررسی این شبکه، اول در تنظیمات وای‌فای دستگاه به آن وصل شو و بعد فهرست را تازه کن.','To check this network, connect to it in your device’s Wi-Fi settings, then refresh the list.'],
+ chooseActive:['برای شبکه‌ای که به آن وصل نیستی، فقط تحلیل سیگنال بالاتر در دسترس است. بررسی پورت به دروازهٔ خصوصی و فعالِ اتصال فعلی نیاز دارد.','For a nearby network, use signal analysis above. Port checks require an accessible private default gateway on your connected Wi-Fi.'],
  progress:['پیشرفت بررسی','Audit progress'], progressCount:['{done} از {total} سرویس بررسی شد','{done} of {total} services checked'],
  audit_interrupted:['بررسی کامل نشد. فقط نتیجه‌های دریافت‌شده نمایش داده می‌شوند.','The audit did not finish. Only results already received are shown.'],
  auditSection:['۰۲ / عیب‌یابی','02 / DIAGNOSTICS'], auditTitle:['جزئیات شبکه و بررسی مودم','Network details & router check'],
- auditHelp:['پنج اتصال کوتاه TCP، بدون ارسال رمز یا دادهٔ برنامه، فقط به دروازهٔ خصوصی همین اتصال.','Five brief TCP connections to the current private Wi-Fi gateway. No login or application data is sent.'],
+ auditHelp:['پنج اتصال کوتاه TCP، فقط به دروازهٔ پیش‌فرض خصوصی و قابل‌دسترسیِ وای‌فای متصل. بدون ارسال رمز یا دادهٔ برنامه.','Five brief TCP connections to an accessible, private default gateway on your connected Wi-Fi. No login or application data is sent.'],
  consent:['این مودم متعلق به من است یا اجازهٔ بررسی‌اش را دارم.','I own this router or have permission to check it.'],
- auditStart:['شروع بررسی','Start audit'], ports:['وضعیت سرویس‌ها','Service results'],
+ auditStart:['شروع بررسی پورت','Start port check'], ports:['وضعیت سرویس‌ها','Service results'],
  portsHelp:['«باز» فقط یعنی اتصال برقرار شد، نه اینکه سرویس امن یا از اینترنت قابل دسترس است. زمان نمایش‌داده‌شده، تأخیر برقراری همان اتصال است.','“Open” means the connection succeeded. It does not show whether a service is safe or accessible from the internet. Timing is for that connection only.'],
  checkSection:['۰۳ / تنظیمات پیشنهادی','03 / ROUTER CHECKLIST'], checkTitle:['چه چیزهایی را در پنل مودم چک کنم؟','What should I check in my router settings?'],
  cryptoTitle:['رمزنگاری وای‌فای','Wi-Fi encryption'], cryptoHelp:['در صورت پشتیبانی از WPA3 یا WPA2-AES و یک رمز یکتا استفاده کن. نام حالت امنیتی در فهرست از سیستم‌عامل می‌آید.','Where supported, use WPA3 or WPA2-AES and a unique password. Security modes in the list are reported by your device.'],
@@ -93,7 +102,7 @@ const text = {
 const aliases = { update_offline:'update_network', update_no_candidate:'update_not_available', update_invalid_asset:'update_invalid', update_stage_failed:'update_install_failed', update_unsupported:'update_unavailable', cooldown:'audit_busy', timeout:'audit_timeout', no_gateway:'no_route', wifi_error:'wifi_unavailable', stale_route:'stale_scope', language_invalid:'invalid_language', save_failed:'settings_save_failed', update_disabled:'update_unavailable', update_check_failed:'update_network', update_download_failed:'update_network', invalid_update:'update_invalid', install_failed:'update_install_failed', update_failed:'update_install_failed' };
 const ui = Object.fromEntries([...document.querySelectorAll('[id]')].map(e => [e.id,e]));
 let lang='en', settings=null, status=null, report=null, busy=false, settingsBusy=true, updating=false, updateFound=false, staged=null, openingFolder=false;
-let activeIndex=-1, selectedIndex=-1;
+let activeIndex=-1, selectedIndex=-1, analyzedIndex=-1;
 const notices={};
 function t(key, vars={}){return (text[key]?.[lang==='fa'?0:1] ?? '').replace(/\{(\w+)\}/g,(_,n)=>String(vars[n]??''));}
 const fmt = n => new Intl.NumberFormat(lang==='fa'?'fa-IR':'en-US').format(n);
@@ -121,6 +130,7 @@ function controls(){
   ui.refresh.disabled=busy;
   ui.consent.disabled=!eligible()||busy;
   ui.audit.disabled=!eligible()||!ui.consent.checked||busy;
+  ui['analyze-wifi'].disabled=busy||!status?.networks[selectedIndex];
   for(const button of ui['wifi-list'].querySelectorAll('button'))button.disabled=busy;
   ui['settings-language'].disabled=settingsBusy||!settings;
   ui['settings-save'].disabled=settingsBusy||!settings||ui['settings-language'].value===lang;
@@ -152,9 +162,9 @@ function renderSelection(){
   ui['selected-badge'].textContent=t(current?'currentNetwork':'notConnected');
   ui['selected-badge'].classList.toggle('open',Boolean(current));
   ui['selected-details'].replaceChildren();
-  ui['advice-items'].replaceChildren();
   ui['selected-details'].hidden=!network;
-  ui['selected-tips'].hidden=!network;
+  ui['wifi-analysis'].hidden=!network;
+  renderAnalysis(network);
   if(!network)return;
   const number=n=>Number.isInteger(n)&&n>0?fmt(n):'';
   const signal=Number.isInteger(network.signal)&&network.signal>=0&&network.signal<=100?t('percent',{value:fmt(network.signal)}):'';
@@ -174,11 +184,34 @@ function renderSelection(){
     card.append(el('dt',t(key)),dd);
     ui['selected-details'].append(card);
   }
+}
+function renderAnalysis(network){
+  const shown=Boolean(network)&&analyzedIndex===selectedIndex;
+  ui['selected-tips'].hidden=!shown;
+  ui['advice-items'].replaceChildren();
+  ui['channel-result'].textContent='';
+  if(!shown)return;
+  const normalizedBand=row=>String(row.band||'').trim().toLowerCase().replace(/\s/g,'');
+  const band=normalizedBand(network), channel=network.channel;
+  if(band&&Number.isInteger(channel)&&channel>0){
+    // Compare reported primary channel and band only, not interference or bandwidth.
+    const names=new Set(status.networks.filter(row=>row.ssid!==network.ssid&&row.channel===channel&&normalizedBand(row)===band).map(row=>row.ssid));
+    ui['channel-result'].textContent=t(names.size===1?'channelOne':'channelResult',{channel:fmt(channel),band:network.band,count:fmt(names.size)});
+  }else{
+    ui['channel-result'].textContent=t('channelUnknown');
+  }
   for(const key of assessmentKeys(network))ui['advice-items'].append(el('li',t(key)));
+}
+function analyzeWifi(){
+  const network=status?.networks[selectedIndex];
+  if(!network||busy)return;
+  analyzedIndex=selectedIndex;
+  renderAnalysis(network);
 }
 function chooseNetwork(index){
   if(busy||!status||selectedIndex===index)return;
   selectedIndex=index;
+  analyzedIndex=-1;
   ui.consent.checked=false;
   report=null;
   renderReport();
@@ -298,7 +331,7 @@ async function refresh(){
   if(busy)return;
   busy=true;
   status=report=null;
-  activeIndex=selectedIndex=-1;
+  activeIndex=selectedIndex=analyzedIndex=-1;
   ui.consent.checked=false;
   renderWifi();
   renderReport();
@@ -422,7 +455,23 @@ async function openUpdateFolder(){
   finally{openingFolder=false;controls();}
 }
 ui.refresh.addEventListener('click',refresh);
+async function openFontLicense(){
+  const dialog=ui['font-license-dialog'];
+  dialog.showModal();
+  if(ui['font-license-text'].textContent)return;
+  note('font-license-state','fontLicenseLoading');
+  try{
+    const response=await fetch('/font-license',{cache:'no-store',credentials:'omit',redirect:'error'});
+    if(!response.ok||!response.headers.get('content-type')?.startsWith('text/plain'))throw new Error();
+    ui['font-license-text'].textContent=await response.text();
+    note('font-license-state','');
+  }catch{note('font-license-state','fontLicenseError',true);}
+}
+ui['font-license-open'].addEventListener('click',openFontLicense);
+ui['font-license-close'].addEventListener('click',()=>ui['font-license-dialog'].close());
+ui['font-license-dialog'].addEventListener('close',()=>ui['font-license-open'].focus());
 ui.audit.addEventListener('click',audit);
+ui['analyze-wifi'].addEventListener('click',analyzeWifi);
 ui.consent.addEventListener('change',controls);
 ui['settings-open'].addEventListener('click',()=>{
   ui['settings-dialog'].showModal();

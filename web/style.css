@@ -179,3 +179,13 @@ dialog::backdrop { background: #090912c9; backdrop-filter: blur(3px); }
   .hero { grid-template-columns: minmax(0,1fr); }
   .hero-graphic, .brand small { display: none; }
 }
+.analysis-action { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:7px; padding:9px 10px; }
+.analysis-action strong { color:var(--text); font-size:12px; }
+.analysis-action p,.analysis-result>p { color:var(--muted); font-size:11px; margin:4px 0 0; }
+.analysis-action>div { flex:1 1 152px; }
+.analysis-action button { display:inline-flex; align-items:center; gap:5px; font-size:11px; padding:5px 8px; }
+.analysis-action button svg { width:14px; height:14px; }
+.analysis-result { border-block-start:1px solid #353149; background:#1b192c; }
+.analysis-result #channel-result { color:var(--text); }
+.license-link{background:none;border:0;padding:0;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:2px}
+#font-license-text{color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.55;text-align:start}

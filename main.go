@@ -16,9 +16,7 @@ import (
 	"net/http"
 	"net/netip"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -298,21 +296,18 @@ func main() {
 	}
 	s := &server{host: l.Addr().String(), token: hex.EncodeToString(token), route: findRoute, wifi: findWiFi, dial: dialPort, prefs: defaultStore(), updater: newUpdater(appVersion)}
 	url := "http://" + s.host
-	fmt.Println("Khaneh Net •", url)
-	if len(os.Args) == 1 {
-		var c *exec.Cmd
-		switch runtime.GOOS {
-		case "windows":
-			c = exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url)
-		case "linux":
-			c = exec.Command("xdg-open", url)
-		}
-		if c != nil && c.Start() == nil {
-			go c.Wait()
-		}
-	}
 	h := &http.Server{Handler: s, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 8 * time.Second, WriteTimeout: 100 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 8192}
-	if e = h.Serve(l); e != nil && !errors.Is(e, http.ErrServerClosed) {
-		panic(e)
+	if len(os.Args) == 2 {
+		fmt.Println("Khaneh Net •", url)
+		if e = h.Serve(l); e != nil && !errors.Is(e, http.ErrServerClosed) {
+			panic(e)
+		}
+		return
+	}
+	go func() { _ = h.Serve(l) }()
+	defer h.Close()
+	if e := runDesktop(url); e != nil {
+		fmt.Fprintln(os.Stderr, e)
+		os.Exit(1)
 	}
 }

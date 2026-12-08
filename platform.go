@@ -19,7 +19,9 @@ import (
 func osOutput(ctx context.Context, name string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 3500*time.Millisecond)
 	defer cancel()
-	b, e := exec.CommandContext(ctx, name, args...).Output()
+	cmd := exec.CommandContext(ctx, name, args...)
+	configureSubprocess(cmd)
+	b, e := cmd.Output()
 	if e != nil {
 		return "", e
 	}

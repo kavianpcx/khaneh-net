@@ -78,15 +78,26 @@
     <span id="selected-badge" class="pill"></span>
    </div>
    <dl id="selected-details" class="metadata" hidden></dl>
-   <div id="selected-tips" class="metadata-tips" hidden>
-    <div class="tip-head"><strong data-t="assessment">Read-only assessment</strong><span class="pill" data-t="deviceReported">Reported by your device</span></div>
-    <ul id="advice-items"></ul>
+   <div id="wifi-analysis" class="wifi-analysis" hidden>
+    <div class="analysis-action">
+     <div><strong data-t="analysisTitle">Wi-Fi signal analysis</strong><p data-t="analysisHelp">Uses the latest Wi-Fi list from your device. Does not connect or send any test traffic.</p></div>
+     <button id="analyze-wifi" class="secondary" type="button" aria-controls="selected-tips">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 20v-3m5 3v-6m5 6V9m5 11V4"/></svg>
+      <span data-t="analyzeWifi">Analyze Wi-Fi signal</span>
+     </button>
+    </div>
+    <div id="selected-tips" class="metadata-tips analysis-result" role="status" hidden>
+     <div class="tip-head"><strong data-t="assessment">Read-only result</strong><span class="pill" data-t="deviceReported">Reported by your device</span></div>
+     <p id="channel-result"></p>
+     <ul id="advice-items"></ul>
+     <p data-t="analysisLimits">This is not a vulnerability assessment or a measurement of congestion.</p>
+    </div>
    </div>
   </div>
   <h3 class="audit-subhead" data-t="auditOnly">Port check · connected router only</h3>
-  <p class="muted" data-t="auditHelp">Five brief TCP connections to the current private Wi-Fi gateway. No login or application data is sent.</p>
+  <p class="muted" data-t="auditHelp">Five brief TCP connections to an accessible, private default gateway on your connected Wi-Fi. No login or application data is sent.</p>
   <label class="consent"><input id="consent" type="checkbox"><span data-t="consent">I own this router or have permission to check it.</span></label>
-  <button id="audit" class="primary" type="button" disabled data-t="auditStart">Start audit</button>
+  <button id="audit" class="primary" type="button" disabled data-t="auditStart">Start port check</button>
   <div class="note" id="audit-state" role="status">Finding the active gateway…</div>
   <div id="audit-progress" class="audit-progress" hidden>
    <div class="progress-label"><span data-t="progress">Audit progress</span><strong id="progress-count" aria-live="polite"></strong></div>
@@ -105,7 +116,7 @@
   </div>
  </section>
 </main>
-<footer class="wrap"><span data-t="footer">Khaneh Net · No account or report uploads</span><span data-t="quit">To quit, close the app’s console window.</span> <a href="/font-license" target="_blank" rel="noopener" data-t="fontLicense">Font license</a></footer>
+<footer class="wrap"><span data-t="footer">Khaneh Net · No account or report uploads</span><span data-t="quit">To quit, close the app’s console window.</span> <button class="license-link" type="button" id="font-license-open" aria-haspopup="dialog" data-t="fontLicense">Font license</button></footer>
  </div>
 </div>
 <dialog id="settings-dialog" aria-labelledby="settings-title">
@@ -137,6 +148,11 @@
    <div id="update-folder-state" class="note" role="status"></div>
   </div>
  </div>
+</dialog>
+<dialog id="font-license-dialog" aria-labelledby="font-license-title">
+ <div class="panel-head dialog-head"><h2 id="font-license-title" data-t="fontLicense">Font license</h2><button id="font-license-close" class="secondary" type="button" data-t="close">Close</button></div>
+ <div id="font-license-state" class="note" role="status"></div>
+ <pre id="font-license-text" lang="en" dir="ltr"></pre>
 </dialog>
 </body>
 </html>
